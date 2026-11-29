@@ -250,6 +250,15 @@
       color: var(--blue-metal);
       background: rgba(78, 168, 255, 0.07);
       white-space: nowrap;
+      line-height: 1.25;
+    }
+
+    .day-subdate {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-top: 2px;
     }
 
     td.day-total, tfoot td.grand-cell {
@@ -298,7 +307,6 @@
       color: var(--lime);
     }
 
-    /* Recibo estilo nómina AGRH inspirado en la foto + paleta oscura/azul metálico/verde limón */
     .receipt-box {
       margin-top: 14px;
       background: linear-gradient(180deg, #0e1624 0%, #090e17 100%);
@@ -641,19 +649,28 @@
   <canvas id="receiptCanvas" width="900" height="1180"></canvas>
 
   <script>
-    // Orden de captura semanal (Miércoles a Martes)
+    // Desplazamiento respecto al inicio de la semana (Martes = 0):
+    // Miércoles = +1, Jueves = +2, Viernes = +3, Sábado = +4, Domingo = +5, Lunes = +6, Martes = +7
     const DAYS = [
-      { key: "miercoles", label: "MIÉRCOLES", ticketLabel: "Miércoles:" },
-      { key: "jueves", label: "JUEVES", ticketLabel: "Jueves:" },
-      { key: "viernes", label: "VIERNES", ticketLabel: "Viernes:" },
-      { key: "sabado", label: "SÁBADO", ticketLabel: "Sábado:" },
-      { key: "domingo", label: "DOMINGO", ticketLabel: "Domingo:" },
-      { key: "lunes", label: "LUNES", ticketLabel: "Lunes:" },
-      { key: "martes", label: "MARTES", ticketLabel: "Martes:" }
+      { key: "miercoles", label: "MIÉRCOLES", offsetFromTue: 1, ticketLabel: "Miércoles:" },
+      { key: "jueves", label: "JUEVES", offsetFromTue: 2, ticketLabel: "Jueves:" },
+      { key: "viernes", label: "VIERNES", offsetFromTue: 3, ticketLabel: "Viernes:" },
+      { key: "sabado", label: "SÁBADO", offsetFromTue: 4, ticketLabel: "Sábado:" },
+      { key: "domingo", label: "DOMINGO", offsetFromTue: 5, ticketLabel: "Domingo:" },
+      { key: "lunes", label: "LUNES", offsetFromTue: 6, ticketLabel: "Lunes:" },
+      { key: "martes", label: "MARTES", offsetFromTue: 7, ticketLabel: "Martes:" }
     ];
 
-    // Orden en el recibo tipo nómina: Martes a Lunes
     const TICKET_DAY_ORDER = ["martes", "miercoles", "jueves", "viernes", "sabado", "domingo", "lunes"];
+
+    const MONTHS_ES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+    function formatDdMonYyyy(dateObj) {
+      const dd = String(dateObj.getDate()).padStart(2, "0");
+      const mon = MONTHS_ES[dateObj.getMonth()];
+      const yyyy = dateObj.getFullYear();
+      return `${dd}/${mon}/${yyyy}`;
+    }
 
     const DEFAULT_BOXES = [
       { id: "25lb", name: "25 LIBRAS", cost: 2.00 },
@@ -665,12 +682,8 @@
       { id: "bolsa10_4", name: "BOLSA 10/4", cost: 1.50 }
     ];
 
-    const STORAGE_KEY = "empaque_bell_pepper_agrh_v4";
+    const STORAGE_KEY = "empaque_bell_pepper_agrh_v5";
 
-    // Anclaje acordado:
-    // Semana 26 = Martes 17 al Lunes 23 de Noviembre de 2026
-    // Semana 27 = Martes 24 al Lunes 30 de Noviembre de 2026
-    // Ciclo anual de 52 semanas (1 a 52)
     const ANCHOR_DATE = new Date(2026, 10, 24, 12, 0, 0);
     const ANCHOR_WEEK = 27;
 
@@ -714,6 +727,17 @@
         endIso: formatIsoDate(endDate),
         rangeLabel: `${formatShortEsDate(startDate)} al ${formatShortEsDate(endDate)}`
       };
+    }
+
+    function getDayDatesMap() {
+      const weekInfo = getCycleWeekInfoFromNumber(state.weekNumber);
+      const msPerDay = 86400000;
+      const map = {};
+      DAYS.forEach(d => {
+        const dt = new Date(weekInfo.startDate.getTime() + d.offsetFromTue * msPerDay);
+        map[d.key] = formatDdMonYyyy(dt);
+      });
+      return map;
     }
 
     function formatIsoDate(d) {
@@ -883,6 +907,7 @@
       const rateSel = document.getElementById("rateBoxSelect");
       const quickBoxSel = document.getElementById("quickBoxSelect");
       const quickDaySel = document.getElementById("quickDaySelect");
+      const dayDates = getDayDatesMap();
 
       const prevRateId = rateSel.value;
       const prevQuickBox = quickBoxSel.value;
@@ -890,6 +915,7 @@
 
       rateSel.innerHTML = "";
       quickBoxSel.innerHTML = "";
+      quickDaySel.innerHTML = "";
 
       state.boxes.forEach(b => {
         const opt1 = document.createElement("option");
@@ -903,18 +929,16 @@
         quickBoxSel.appendChild(opt2);
       });
 
+      DAYS.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.key;
+        opt.textContent = `${d.label} (${dayDates[d.key]})`;
+        quickDaySel.appendChild(opt);
+      });
+
       if (prevRateId && state.boxes.some(b => b.id === prevRateId)) rateSel.value = prevRateId;
       if (prevQuickBox && state.boxes.some(b => b.id === prevQuickBox)) quickBoxSel.value = prevQuickBox;
-
-      if (!quickDaySel.options.length) {
-        DAYS.forEach(d => {
-          const opt = document.createElement("option");
-          opt.value = d.key;
-          opt.textContent = d.label;
-          quickDaySel.appendChild(opt);
-        });
-      }
-      if (prevQuickDay) quickDaySel.value = prevQuickDay;
+      if (prevQuickDay && DAYS.some(d => d.key === prevQuickDay)) quickDaySel.value = prevQuickDay;
 
       syncRateInputFromSelect();
     }
@@ -956,8 +980,9 @@
       const tbody = document.querySelector("#gridTable tbody");
       const tfoot = document.querySelector("#gridTable tfoot");
       const { dayTotals, boxTotals, grandBoxes, grandMoney } = computeTotals();
+      const dayDates = getDayDatesMap();
 
-      let headHtml = `<tr><th>DÍA</th>`;
+      let headHtml = `<tr><th>DÍA / FECHA</th>`;
       state.boxes.forEach(b => {
         headHtml += `<th>${b.name}<br><span class="lime-text">${formatMoney(b.cost)}</span></th>`;
       });
@@ -966,7 +991,13 @@
 
       let bodyHtml = "";
       DAYS.forEach(d => {
-        bodyHtml += `<tr><td class="day-cell">${d.label}</td>`;
+        bodyHtml += `
+          <tr>
+            <td class="day-cell">
+              ${d.label}
+              <span class="day-subdate">${dayDates[d.key]}</span>
+            </td>
+        `;
         state.boxes.forEach(b => {
           const val = state.matrix[d.key][b.id] || 0;
           bodyHtml += `
@@ -1059,6 +1090,7 @@
     function getPayrollData() {
       const { dayTotals, boxTotals, grandBoxes, grandMoney, deductions, netPay } = computeTotals();
       const weekInfo = getCycleWeekInfoFromNumber(state.weekNumber);
+      const dayDates = getDayDatesMap();
       const code = state.workerCode.trim();
       const name = state.workerName.trim().toUpperCase() || "EMPACADOR(A)";
       const statusTxt = state.weekCompleted ? "SEMANA ALIMENTADA" : "EN CAPTURA";
@@ -1067,6 +1099,7 @@
         code,
         name,
         weekInfo,
+        dayDates,
         statusTxt,
         dayTotals,
         boxTotals,
@@ -1087,7 +1120,7 @@
       lines.push("Percepciones:");
       TICKET_DAY_ORDER.forEach(key => {
         const dObj = DAYS.find(item => item.key === key);
-        lines.push(`${dObj.ticketLabel.padEnd(11, " ")} ${formatMoney(p.dayTotals[key].money)}`);
+        lines.push(`${dObj.ticketLabel} (${p.dayDates[key]}) ${formatMoney(p.dayTotals[key].money)}`);
       });
       lines.push("----------------------------------------");
       lines.push(`Total Percepciones: ${formatMoney(p.grandMoney)}`);
@@ -1119,7 +1152,7 @@
         const amt = p.dayTotals[key].money;
         dailyHtml += `
           <div class="ticket-row">
-            <span>${dObj.ticketLabel}</span>
+            <span>${dObj.ticketLabel} <small style="color:var(--text-dim);">(${p.dayDates[key]})</small></span>
             <span class="val">${formatMoney(amt)}</span>
           </div>
         `;
@@ -1143,20 +1176,16 @@
       const canvas = document.getElementById("receiptCanvas");
       const ctx = canvas.getContext("2d");
 
-      // Fondo oscuro del sistema
       ctx.fillStyle = "#090d14";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Tarjeta principal estilo recibo
       ctx.fillStyle = "#121a27";
       ctx.fillRect(36, 36, canvas.width - 72, canvas.height - 72);
 
-      // Borde azul metálico y acento verde limón
       ctx.strokeStyle = "#4ea8ff";
       ctx.lineWidth = 3;
       ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
 
-      // Empresa AGRH S.A de C.V.
       ctx.fillStyle = "#4ea8ff";
       ctx.font = "bold 30px sans-serif";
       ctx.textAlign = "center";
@@ -1169,7 +1198,6 @@
       ctx.lineTo(canvas.width - 74, 114);
       ctx.stroke();
 
-      // Ficha + Nombre + Semana
       ctx.textAlign = "left";
       ctx.fillStyle = "#f3f6fb";
       ctx.font = "bold 22px sans-serif";
@@ -1181,7 +1209,6 @@
       ctx.font = "bold 22px sans-serif";
       ctx.fillText(`Semana: ${p.weekInfo.week52} (${p.weekInfo.rangeLabel})`, canvas.width - 74, 158);
 
-      // Columna izquierda: Percepciones (Martes a Lunes)
       ctx.textAlign = "left";
       ctx.fillStyle = "#4ea8ff";
       ctx.font = "bold 21px sans-serif";
@@ -1194,22 +1221,21 @@
 
         ctx.textAlign = "left";
         ctx.fillStyle = "#cbd5e1";
-        ctx.font = "20px sans-serif";
-        ctx.fillText(dObj.ticketLabel, 74, y);
+        ctx.font = "19px sans-serif";
+        ctx.fillText(`${dObj.ticketLabel} ${p.dayDates[key]}`, 74, y);
 
         ctx.textAlign = "right";
         ctx.fillStyle = "#f3f6fb";
         ctx.font = "bold 20px sans-serif";
-        ctx.fillText(formatMoney(amt), 410, y);
+        ctx.fillText(formatMoney(amt), 430, y);
 
         y += 44;
       });
 
-      // Columna derecha: Total Percepciones, Descuentos, Neto a Pagar
       ctx.textAlign = "left";
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "21px sans-serif";
-      ctx.fillText("Total Percepciones", 460, 262);
+      ctx.fillText("Total Percepciones", 465, 262);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#f3f6fb";
@@ -1219,7 +1245,7 @@
       ctx.textAlign = "left";
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "21px sans-serif";
-      ctx.fillText("Descuentos", 460, 314);
+      ctx.fillText("Descuentos", 465, 314);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#f87171";
@@ -1229,14 +1255,13 @@
       ctx.textAlign = "left";
       ctx.fillStyle = "#a3e635";
       ctx.font = "bold 23px sans-serif";
-      ctx.fillText("Neto a Pagar", 460, 370);
+      ctx.fillText("Neto a Pagar", 465, 370);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#a3e635";
       ctx.font = "bold 26px sans-serif";
       ctx.fillText(formatMoney(p.netPay), canvas.width - 74, 370);
 
-      // Resumen por cajas en la parte media-baja
       let boxY = 605;
       ctx.textAlign = "left";
       ctx.fillStyle = "#4ea8ff";
@@ -1258,7 +1283,6 @@
         boxY += 30;
       });
 
-      // Línea de Firma del Trabajador al pie
       const signY = canvas.height - 130;
       ctx.strokeStyle = "#9aa7bd";
       ctx.lineWidth = 2;
@@ -1290,13 +1314,13 @@
       ]);
       sheetData.push([]);
 
-      const rowHeaders = ["DÍA"];
+      const rowHeaders = ["DÍA", "FECHA"];
       state.boxes.forEach(b => rowHeaders.push(`${b.name} (${formatMoney(b.cost)})`));
       rowHeaders.push("TOTAL CAJAS", "TOTAL DÍA ($)");
       sheetData.push(rowHeaders);
 
       DAYS.forEach(d => {
-        const row = [d.label];
+        const row = [d.label, p.dayDates[d.key]];
         state.boxes.forEach(b => {
           row.push(state.matrix[d.key][b.id] || 0);
         });
@@ -1304,7 +1328,7 @@
         sheetData.push(row);
       });
 
-      const totalRow = ["TOTAL CAJAS"];
+      const totalRow = ["TOTAL CAJAS", ""];
       state.boxes.forEach(b => totalRow.push(p.boxTotals[b.id].boxes));
       totalRow.push(p.grandBoxes, p.grandMoney);
       sheetData.push(totalRow);
@@ -1360,6 +1384,8 @@
         state.refDate = e.target.value || info.startIso;
         state.weekNumber = info.week52;
         renderWeekSelector();
+        renderSelects();
+        renderTable();
         saveState();
         notify(`Fecha vinculada a Semana ${info.week52} / 52 (${info.rangeLabel}).`);
       });
@@ -1370,6 +1396,8 @@
         state.refDate = info.startIso;
         weekDateInput.value = info.startIso;
         renderWeekSelector();
+        renderSelects();
+        renderTable();
         saveState();
         notify(`Semana cambiada a ${info.week52} / 52 (${info.rangeLabel}).`);
       });
