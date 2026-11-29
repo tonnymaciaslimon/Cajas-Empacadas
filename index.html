@@ -57,7 +57,7 @@
 
     .top-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
       align-items: end;
     }
@@ -90,6 +90,16 @@
       border-radius: 20px;
       font-size: 0.8rem;
       font-weight: 600;
+    }
+
+    .week-badge {
+      background: rgba(78, 168, 255, 0.14);
+      color: var(--blue-metal);
+      border: 1px solid rgba(78, 168, 255, 0.35);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
     }
 
     label {
@@ -288,12 +298,13 @@
       color: var(--lime);
     }
 
+    /* Recibo estilo nómina AGRH inspirado en la foto + paleta oscura/azul metálico/verde limón */
     .receipt-box {
       margin-top: 14px;
-      background: #0c121b;
-      border: 1px solid rgba(163, 230, 53, 0.35);
+      background: linear-gradient(180deg, #0e1624 0%, #090e17 100%);
+      border: 1px solid rgba(78, 168, 255, 0.45);
       border-radius: 16px;
-      padding: 16px;
+      padding: 18px;
       display: none;
     }
 
@@ -301,16 +312,102 @@
       display: block;
     }
 
+    .ticket-company {
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--blue-metal);
+      letter-spacing: 0.8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(78, 168, 255, 0.35);
+    }
+
+    .ticket-worker-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .ticket-body {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+      align-items: start;
+    }
+
+    .ticket-col {
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .ticket-col-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--blue-metal);
+      margin-bottom: 8px;
+    }
+
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 0.86rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .ticket-row:last-child {
+      border-bottom: none;
+    }
+
+    .ticket-row .val {
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ticket-row.net-row .val {
+      color: var(--lime);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .ticket-sign {
+      margin-top: 22px;
+      padding-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .ticket-sign-line {
+      width: 240px;
+      border-top: 1px solid var(--text-dim);
+      padding-top: 6px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
     .receipt-pre {
       white-space: pre-wrap;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       line-height: 1.45;
-      color: var(--text-main);
-      background: var(--bg-muted);
+      color: var(--text-dim);
+      background: #0b1018;
       padding: 12px;
       border-radius: 12px;
-      margin-top: 10px;
+      margin-top: 14px;
+      border: 1px solid var(--border);
     }
 
     .confirm-bar {
@@ -357,16 +454,27 @@
     <section class="card">
       <div class="section-title">
         <span>EMPAQUE CONTROL — BELL PEPPER</span>
-        <span class="time-badge" id="liveClock">Cargando fecha real...</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="week-badge" id="weekCycleBadge">Semana — / 52</span>
+          <span class="time-badge" id="liveClock">Cargando fecha real...</span>
+        </div>
       </div>
       <div class="top-bar">
         <div>
-          <label for="workerName">Nombre de empacador(a)</label>
-          <input type="text" id="workerName" placeholder="Ej. María López" />
+          <label for="workerCode">Ficha / Código (opcional)</label>
+          <input type="text" id="workerCode" placeholder="Ej. 170134" />
         </div>
         <div>
-          <label for="weekDate">Semana (Se ajusta al Miércoles correspondiente)</label>
+          <label for="workerName">Nombre de empacador(a)</label>
+          <input type="text" id="workerName" placeholder="Ej. ARREDONDO MEDINA ALMA YUDIT" />
+        </div>
+        <div>
+          <label for="weekDate">Fecha de referencia (calcula semana 1–52)</label>
           <input type="date" id="weekDate" />
+        </div>
+        <div>
+          <label for="weekNumberSelect">Semana del año (1 a 52)</label>
+          <select id="weekNumberSelect"></select>
         </div>
       </div>
       <div class="status-toast" id="statusToast">Sistema listo. Captura y modifica datos libremente.</div>
@@ -447,13 +555,20 @@
       <div class="rates-strip" id="ratesStrip"></div>
     </section>
 
-    <!-- TARJETA 4: RESUMEN SEPARADO POR TIPO DE CAJA, EXPORTAR A EXCEL Y ACCIONES -->
+    <!-- TARJETA 4: RESUMEN SEPARADO POR TIPO DE CAJA, RECIBO DE NÓMINA Y ACCIONES -->
     <section class="card">
       <div class="section-title">
         <span>RESUMEN SEPARADO POR TIPO DE CAJA</span>
         <span class="lime-text" id="grandTotalHeader">Total Semanal: $0.00</span>
       </div>
       <div class="summary-grid" id="boxSummaryGrid"></div>
+
+      <div class="grid-controls" style="margin-top:12px; max-width:340px;">
+        <div>
+          <label for="deductionsInput">Descuentos del recibo ($)</label>
+          <input type="number" id="deductionsInput" min="0" step="0.01" placeholder="0.00" value="0.00" />
+        </div>
+      </div>
 
       <div class="check-row">
         <input type="checkbox" id="weekCompletedCheck" />
@@ -463,9 +578,9 @@
       </div>
 
       <div class="btn-row">
-        <button type="button" class="btn-lime" id="generateReportBtn">Generar Reporte</button>
-        <button type="button" class="btn-blue" id="copyWhatsappBtn">Copiar para WhatsApp</button>
-        <button type="button" class="btn-muted" id="downloadPngBtn">Descargar Imagen PNG</button>
+        <button type="button" class="btn-lime" id="generateReportBtn">Generar Recibo</button>
+        <button type="button" class="btn-blue" id="downloadPayrollPngBtn">🧾 Descargar Recibo PNG</button>
+        <button type="button" class="btn-muted" id="copyWhatsappBtn">Copiar para WhatsApp</button>
         <button type="button" class="btn-excel" id="exportExcelBtn">📊 Descargar Excel (.xlsx)</button>
         <button type="button" class="btn-danger" id="askResetBtn">Reiniciar semana</button>
       </div>
@@ -478,28 +593,67 @@
         </div>
       </div>
 
+      <!-- RECIBO ESTILO NÓMINA / TICKET -->
       <div class="receipt-box" id="receiptBox">
-        <div class="section-title">
-          <span>RECIBO SEMANAL DE EMPAQUE</span>
-          <span class="lime-text" id="receiptStatusBadge">Reporte generado</span>
+        <div class="ticket-company">AGRH S.A de C.V.</div>
+
+        <div class="ticket-worker-row">
+          <div id="ticketWorkerInfo">170134 &nbsp;&nbsp; EMPACADOR(A)</div>
+          <div class="lime-text" id="ticketWeekInfo">Semana: —</div>
         </div>
+
+        <div class="ticket-body">
+          <div class="ticket-col">
+            <div class="ticket-col-title">Percepciones:</div>
+            <div id="ticketDailyRows"></div>
+          </div>
+
+          <div class="ticket-col">
+            <div class="ticket-col-title">Resumen de Pago</div>
+            <div class="ticket-row">
+              <span>Total Percepciones</span>
+              <span class="val" id="ticketTotalPerceptions">$0.00</span>
+            </div>
+            <div class="ticket-row">
+              <span>Descuentos</span>
+              <span class="val" id="ticketDeductions">$0.00</span>
+            </div>
+            <div class="ticket-row net-row">
+              <span>Neto a Pagar</span>
+              <span class="val" id="ticketNetPay">$0.00</span>
+            </div>
+            <div class="ticket-row" style="margin-top:8px; color:var(--text-dim); font-size:0.8rem;">
+              <span>Total cajas empacadas</span>
+              <span class="val" id="ticketTotalBoxes">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket-sign">
+          <div class="ticket-sign-line">Firma del Trabajador</div>
+        </div>
+
         <pre class="receipt-pre" id="receiptText"></pre>
       </div>
     </section>
   </div>
 
-  <canvas id="receiptCanvas" width="900" height="1200"></canvas>
+  <canvas id="receiptCanvas" width="900" height="1180"></canvas>
 
   <script>
+    // Orden de captura semanal (Miércoles a Martes)
     const DAYS = [
-      { key: "miercoles", label: "MIÉRCOLES" },
-      { key: "jueves", label: "JUEVES" },
-      { key: "viernes", label: "VIERNES" },
-      { key: "sabado", label: "SÁBADO" },
-      { key: "domingo", label: "DOMINGO" },
-      { key: "lunes", label: "LUNES" },
-      { key: "martes", label: "MARTES" }
+      { key: "miercoles", label: "MIÉRCOLES", ticketLabel: "Miércoles:" },
+      { key: "jueves", label: "JUEVES", ticketLabel: "Jueves:" },
+      { key: "viernes", label: "VIERNES", ticketLabel: "Viernes:" },
+      { key: "sabado", label: "SÁBADO", ticketLabel: "Sábado:" },
+      { key: "domingo", label: "DOMINGO", ticketLabel: "Domingo:" },
+      { key: "lunes", label: "LUNES", ticketLabel: "Lunes:" },
+      { key: "martes", label: "MARTES", ticketLabel: "Martes:" }
     ];
+
+    // Orden en el recibo tipo nómina: Martes a Lunes
+    const TICKET_DAY_ORDER = ["martes", "miercoles", "jueves", "viernes", "sabado", "domingo", "lunes"];
 
     const DEFAULT_BOXES = [
       { id: "25lb", name: "25 LIBRAS", cost: 2.00 },
@@ -511,15 +665,70 @@
       { id: "bolsa10_4", name: "BOLSA 10/4", cost: 1.50 }
     ];
 
-    const STORAGE_KEY = "empaque_bell_pepper_v2";
+    const STORAGE_KEY = "empaque_bell_pepper_agrh_v4";
 
-    function getWednesdayDateStr(dateInputStr) {
-      const base = dateInputStr ? new Date(dateInputStr + "T12:00:00") : new Date();
-      if (Number.isNaN(base.getTime())) return new Date().toISOString().slice(0, 10);
-      const dayOfWeek = base.getDay();
-      const diff = (dayOfWeek - 3 + 7) % 7;
-      base.setDate(base.getDate() - diff);
-      return base.toISOString().slice(0, 10);
+    // Anclaje acordado:
+    // Semana 26 = Martes 17 al Lunes 23 de Noviembre de 2026
+    // Semana 27 = Martes 24 al Lunes 30 de Noviembre de 2026
+    // Ciclo anual de 52 semanas (1 a 52)
+    const ANCHOR_DATE = new Date(2026, 10, 24, 12, 0, 0);
+    const ANCHOR_WEEK = 27;
+
+    function getCycleWeekInfoFromDate(dateInputStr) {
+      const target = dateInputStr ? new Date(dateInputStr + "T12:00:00") : new Date();
+      const base = Number.isNaN(target.getTime())
+        ? new Date(2026, 10, 28, 12, 0, 0)
+        : new Date(target.getFullYear(), target.getMonth(), target.getDate(), 12, 0, 0);
+
+      const msPerDay = 86400000;
+      const diffDays = Math.floor((base - ANCHOR_DATE) / msPerDay);
+      const weekOffset = Math.floor(diffDays / 7);
+      const rawWeek = ANCHOR_WEEK + weekOffset;
+      const week52 = ((((rawWeek - 1) % 52) + 52) % 52) + 1;
+
+      const startDate = new Date(ANCHOR_DATE.getTime() + weekOffset * 7 * msPerDay);
+      const endDate = new Date(startDate.getTime() + 6 * msPerDay);
+
+      return {
+        week52,
+        startDate,
+        endDate,
+        startIso: formatIsoDate(startDate),
+        endIso: formatIsoDate(endDate),
+        rangeLabel: `${formatShortEsDate(startDate)} al ${formatShortEsDate(endDate)}`
+      };
+    }
+
+    function getCycleWeekInfoFromNumber(weekNum) {
+      const cleanWeek = Math.min(52, Math.max(1, parseInt(weekNum, 10) || 27));
+      const weekOffset = cleanWeek - ANCHOR_WEEK;
+      const msPerDay = 86400000;
+      const startDate = new Date(ANCHOR_DATE.getTime() + weekOffset * 7 * msPerDay);
+      const endDate = new Date(startDate.getTime() + 6 * msPerDay);
+
+      return {
+        week52: cleanWeek,
+        startDate,
+        endDate,
+        startIso: formatIsoDate(startDate),
+        endIso: formatIsoDate(endDate),
+        rangeLabel: `${formatShortEsDate(startDate)} al ${formatShortEsDate(endDate)}`
+      };
+    }
+
+    function formatIsoDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatShortEsDate(d) {
+      return d.toLocaleDateString("es-MX", {
+        weekday: "short",
+        day: "numeric",
+        month: "short"
+      });
     }
 
     function createEmptyMatrix(boxes) {
@@ -533,9 +742,14 @@
       return matrix;
     }
 
+    const initialWeek = getCycleWeekInfoFromDate();
+
     let state = {
+      workerCode: "",
       workerName: "",
-      weekStart: getWednesdayDateStr(),
+      refDate: initialWeek.startIso,
+      weekNumber: initialWeek.week52,
+      deductions: 0,
       ratesLocked: false,
       weekCompleted: false,
       boxes: DEFAULT_BOXES.map(b => ({ ...b })),
@@ -546,8 +760,16 @@
       const clockEl = document.getElementById("liveClock");
       function update() {
         const now = new Date();
-        const options = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-        clockEl.textContent = now.toLocaleDateString('es-MX', options);
+        const options = {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        };
+        clockEl.textContent = now.toLocaleDateString("es-MX", options);
       }
       update();
       setInterval(update, 1000);
@@ -573,8 +795,14 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.boxes) && parsed.boxes.length > 0) {
+          state.workerCode = parsed.workerCode || "";
           state.workerName = parsed.workerName || "";
-          state.weekStart = getWednesdayDateStr(parsed.weekStart);
+          const info = getCycleWeekInfoFromDate(parsed.refDate);
+          state.refDate = parsed.refDate || info.startIso;
+          state.weekNumber = parsed.weekNumber
+            ? Math.min(52, Math.max(1, parseInt(parsed.weekNumber, 10) || info.week52))
+            : info.week52;
+          state.deductions = Number.isFinite(Number(parsed.deductions)) ? Math.max(0, Number(parsed.deductions)) : 0;
           state.ratesLocked = Boolean(parsed.ratesLocked);
           state.weekCompleted = Boolean(parsed.weekCompleted);
           state.boxes = parsed.boxes.map(b => ({
@@ -595,7 +823,10 @@
     }
 
     function formatMoney(num) {
-      return "$" + (Number(num) || 0).toFixed(2);
+      return "$" + (Number(num) || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
     }
 
     function computeTotals() {
@@ -624,7 +855,28 @@
         grandMoney += money;
       });
 
-      return { dayTotals, boxTotals, grandBoxes, grandMoney };
+      const deductions = Number(state.deductions) || 0;
+      const netPay = Math.max(0, grandMoney - deductions);
+
+      return { dayTotals, boxTotals, grandBoxes, grandMoney, deductions, netPay };
+    }
+
+    function renderWeekSelector() {
+      const weekSel = document.getElementById("weekNumberSelect");
+      if (!weekSel.options.length) {
+        for (let w = 1; w <= 52; w++) {
+          const wInfo = getCycleWeekInfoFromNumber(w);
+          const opt = document.createElement("option");
+          opt.value = String(w);
+          opt.textContent = `Semana ${w} / 52 (${wInfo.rangeLabel})`;
+          weekSel.appendChild(opt);
+        }
+      }
+      weekSel.value = String(state.weekNumber);
+
+      const currentInfo = getCycleWeekInfoFromNumber(state.weekNumber);
+      document.getElementById("weekCycleBadge").textContent =
+        `Semana ${currentInfo.week52} / 52 · ${currentInfo.rangeLabel}`;
     }
 
     function renderSelects() {
@@ -780,6 +1032,9 @@
 
       document.getElementById("grandTotalHeader").textContent = `Total Semanal: ${formatMoney(grandMoney)}`;
       renderBoxSummary();
+      if (document.getElementById("receiptBox").classList.contains("active")) {
+        generateReport(false);
+      }
     }
 
     function renderBoxSummary() {
@@ -801,80 +1056,238 @@
       });
     }
 
-    function buildReportString() {
-      const { dayTotals, boxTotals, grandBoxes, grandMoney } = computeTotals();
-      const name = state.workerName.trim() || "Sin nombre";
-      const statusTxt = state.weekCompleted ? "SEMANA ALIMENTADA (VERIFICADA)" : "EN CAPTURA";
+    function getPayrollData() {
+      const { dayTotals, boxTotals, grandBoxes, grandMoney, deductions, netPay } = computeTotals();
+      const weekInfo = getCycleWeekInfoFromNumber(state.weekNumber);
+      const code = state.workerCode.trim();
+      const name = state.workerName.trim().toUpperCase() || "EMPACADOR(A)";
+      const statusTxt = state.weekCompleted ? "SEMANA ALIMENTADA" : "EN CAPTURA";
 
-      let lines = [];
-      lines.push("RECIBO SEMANAL DE EMPAQUE — BELL PEPPER");
-      lines.push(`Empacador(a): ${name}`);
-      lines.push(`Semana (Miércoles): ${state.weekStart}`);
-      lines.push(`Estado: ${statusTxt}`);
+      return {
+        code,
+        name,
+        weekInfo,
+        statusTxt,
+        dayTotals,
+        boxTotals,
+        grandBoxes,
+        grandMoney,
+        deductions,
+        netPay
+      };
+    }
+
+    function buildReportString() {
+      const p = getPayrollData();
+      const lines = [];
+      lines.push("AGRH S.A de C.V.");
+      lines.push(`${p.code ? p.code + "  " : ""}${p.name}`);
+      lines.push(`Semana: ${p.weekInfo.week52}  (${p.weekInfo.rangeLabel})`);
       lines.push("----------------------------------------");
-      lines.push("RESUMEN POR DÍA:");
-      DAYS.forEach(d => {
-        lines.push(`• ${d.label}: ${dayTotals[d.key].boxes} cajas -> ${formatMoney(dayTotals[d.key].money)}`);
+      lines.push("Percepciones:");
+      TICKET_DAY_ORDER.forEach(key => {
+        const dObj = DAYS.find(item => item.key === key);
+        lines.push(`${dObj.ticketLabel.padEnd(11, " ")} ${formatMoney(p.dayTotals[key].money)}`);
       });
       lines.push("----------------------------------------");
-      lines.push("RESUMEN SEPARADO POR CAJA:");
+      lines.push(`Total Percepciones: ${formatMoney(p.grandMoney)}`);
+      lines.push(`Descuentos:         ${formatMoney(p.deductions)}`);
+      lines.push(`Neto a Pagar:       ${formatMoney(p.netPay)}`);
+      lines.push(`Total cajas:        ${p.grandBoxes}`);
+      lines.push("----------------------------------------");
+      lines.push("DESGLOSE POR CAJA:");
       state.boxes.forEach(b => {
-        const bt = boxTotals[b.id];
-        lines.push(`• ${b.name} (${formatMoney(b.cost)}): ${bt.boxes} cajas -> ${formatMoney(bt.money)}`);
+        const bt = p.boxTotals[b.id];
+        lines.push(`• ${b.name}: ${bt.boxes} cajas x ${formatMoney(b.cost)} = ${formatMoney(bt.money)}`);
       });
-      lines.push("----------------------------------------");
-      lines.push(`TOTAL CAJAS SEMANA: ${grandBoxes}`);
-      lines.push(`IMPORTE TOTAL SEMANA: ${formatMoney(grandMoney)}`);
+      lines.push("\nFirma del Trabajador");
       return lines.join("\n");
     }
 
-    function generateReport() {
+    function generateReport(showToast = true) {
+      const p = getPayrollData();
       const text = buildReportString();
-      const box = document.getElementById("receiptBox");
+
+      document.getElementById("ticketWorkerInfo").textContent =
+        p.code ? `${p.code}   ${p.name}` : p.name;
+      document.getElementById("ticketWeekInfo").textContent =
+        `Semana: ${p.weekInfo.week52} (${p.weekInfo.rangeLabel})`;
+
+      let dailyHtml = "";
+      TICKET_DAY_ORDER.forEach(key => {
+        const dObj = DAYS.find(item => item.key === key);
+        const amt = p.dayTotals[key].money;
+        dailyHtml += `
+          <div class="ticket-row">
+            <span>${dObj.ticketLabel}</span>
+            <span class="val">${formatMoney(amt)}</span>
+          </div>
+        `;
+      });
+      document.getElementById("ticketDailyRows").innerHTML = dailyHtml;
+
+      document.getElementById("ticketTotalPerceptions").textContent = formatMoney(p.grandMoney);
+      document.getElementById("ticketDeductions").textContent = formatMoney(p.deductions);
+      document.getElementById("ticketNetPay").textContent = formatMoney(p.netPay);
+      document.getElementById("ticketTotalBoxes").textContent = `${p.grandBoxes} cajas`;
       document.getElementById("receiptText").textContent = text;
-      document.getElementById("receiptStatusBadge").textContent = state.weekCompleted
-        ? "Semana alimentada"
-        : "Borrador semanal";
-      box.classList.add("active");
-      notify("Reporte generado al pie.");
+      document.getElementById("receiptBox").classList.add("active");
+
+      if (showToast) {
+        notify(`Recibo generado para Semana ${p.weekInfo.week52} (${p.weekInfo.rangeLabel}).`);
+      }
     }
 
-    function drawReceiptCanvas() {
+    function drawPayrollCanvas() {
+      const p = getPayrollData();
       const canvas = document.getElementById("receiptCanvas");
       const ctx = canvas.getContext("2d");
-      const lines = buildReportString().split("\n");
 
+      // Fondo oscuro del sistema
       ctx.fillStyle = "#090d14";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = "#141c29";
+      // Tarjeta principal estilo recibo
+      ctx.fillStyle = "#121a27";
       ctx.fillRect(36, 36, canvas.width - 72, canvas.height - 72);
 
-      ctx.strokeStyle = "#a3e635";
+      // Borde azul metálico y acento verde limón
+      ctx.strokeStyle = "#4ea8ff";
       ctx.lineWidth = 3;
       ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
 
-      ctx.font = "bold 22px monospace";
-      let y = 84;
-      lines.forEach((line, i) => {
-        if (i === 0) ctx.fillStyle = "#4ea8ff";
-        else if (line.startsWith("IMPORTE TOTAL")) ctx.fillStyle = "#a3e635";
-        else ctx.fillStyle = "#f3f6fb";
-        ctx.fillText(line.slice(0, 62), 62, y);
-        y += 30;
+      // Empresa AGRH S.A de C.V.
+      ctx.fillStyle = "#4ea8ff";
+      ctx.font = "bold 30px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("AGRH S.A de C.V.", canvas.width / 2, 92);
+
+      ctx.strokeStyle = "rgba(163, 230, 53, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(74, 114);
+      ctx.lineTo(canvas.width - 74, 114);
+      ctx.stroke();
+
+      // Ficha + Nombre + Semana
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#f3f6fb";
+      ctx.font = "bold 22px sans-serif";
+      const workerLine = p.code ? `${p.code}   ${p.name}` : p.name;
+      ctx.fillText(workerLine.slice(0, 42), 74, 158);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#a3e635";
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText(`Semana: ${p.weekInfo.week52} (${p.weekInfo.rangeLabel})`, canvas.width - 74, 158);
+
+      // Columna izquierda: Percepciones (Martes a Lunes)
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#4ea8ff";
+      ctx.font = "bold 21px sans-serif";
+      ctx.fillText("Percepciones:", 74, 218);
+
+      let y = 262;
+      TICKET_DAY_ORDER.forEach(key => {
+        const dObj = DAYS.find(item => item.key === key);
+        const amt = p.dayTotals[key].money;
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "20px sans-serif";
+        ctx.fillText(dObj.ticketLabel, 74, y);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#f3f6fb";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText(formatMoney(amt), 410, y);
+
+        y += 44;
       });
+
+      // Columna derecha: Total Percepciones, Descuentos, Neto a Pagar
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "21px sans-serif";
+      ctx.fillText("Total Percepciones", 460, 262);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f3f6fb";
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText(formatMoney(p.grandMoney), canvas.width - 74, 262);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "21px sans-serif";
+      ctx.fillText("Descuentos", 460, 314);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f87171";
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText(formatMoney(p.deductions), canvas.width - 74, 314);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#a3e635";
+      ctx.font = "bold 23px sans-serif";
+      ctx.fillText("Neto a Pagar", 460, 370);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#a3e635";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText(formatMoney(p.netPay), canvas.width - 74, 370);
+
+      // Resumen por cajas en la parte media-baja
+      let boxY = 605;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#4ea8ff";
+      ctx.font = "bold 19px sans-serif";
+      ctx.fillText(`Detalle de cajas empacadas (${p.grandBoxes} cajas totales):`, 74, boxY);
+      boxY += 34;
+
+      state.boxes.forEach(b => {
+        const bt = p.boxTotals[b.id];
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#9aa7bd";
+        ctx.font = "17px sans-serif";
+        ctx.fillText(`• ${b.name}: ${bt.boxes} cajas × ${formatMoney(b.cost)}`, 86, boxY);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#f3f6fb";
+        ctx.font = "bold 17px sans-serif";
+        ctx.fillText(formatMoney(bt.money), canvas.width - 74, boxY);
+        boxY += 30;
+      });
+
+      // Línea de Firma del Trabajador al pie
+      const signY = canvas.height - 130;
+      ctx.strokeStyle = "#9aa7bd";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(canvas.width - 360, signY);
+      ctx.lineTo(canvas.width - 74, signY);
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "18px sans-serif";
+      ctx.fillText("Firma del Trabajador", canvas.width - 217, signY + 30);
 
       return canvas.toDataURL("image/png");
     }
 
-    /* Generación directa del Excel (.xlsx) */
     function exportToExcel() {
-      const { dayTotals, boxTotals, grandBoxes, grandMoney } = computeTotals();
+      const p = getPayrollData();
       const wb = XLSX.utils.book_new();
 
       const sheetData = [];
-      sheetData.push(["EMPAQUE CONTROL — BELL PEPPER"]);
-      sheetData.push([`Empacador(a): ${state.workerName || 'Sin Nombre'}`, "", `Semana (Miércoles): ${state.weekStart}`, "", `Estado: ${state.weekCompleted ? 'ALIMENTADA' : 'PENDIENTE'}`]);
+      sheetData.push(["AGRH S.A de C.V. — EMPAQUE CONTROL BELL PEPPER"]);
+      sheetData.push([
+        `Ficha: ${p.code || "—"}`,
+        `Empacador(a): ${p.name}`,
+        `Semana: ${p.weekInfo.week52} / 52`,
+        `Periodo: ${p.weekInfo.rangeLabel}`,
+        `Estatus: ${p.statusTxt}`
+      ]);
       sheetData.push([]);
 
       const rowHeaders = ["DÍA"];
@@ -887,35 +1300,36 @@
         state.boxes.forEach(b => {
           row.push(state.matrix[d.key][b.id] || 0);
         });
-        row.push(dayTotals[d.key].boxes, dayTotals[d.key].money);
+        row.push(p.dayTotals[d.key].boxes, p.dayTotals[d.key].money);
         sheetData.push(row);
       });
 
       const totalRow = ["TOTAL CAJAS"];
-      state.boxes.forEach(b => totalRow.push(boxTotals[b.id].boxes));
-      totalRow.push(grandBoxes, grandMoney);
+      state.boxes.forEach(b => totalRow.push(p.boxTotals[b.id].boxes));
+      totalRow.push(p.grandBoxes, p.grandMoney);
       sheetData.push(totalRow);
 
       sheetData.push([]);
-      sheetData.push(["RESUMEN SEPARADO POR TIPO DE CAJA"]);
-      sheetData.push(["TIPO DE CAJA", "COSTO UNITARIO", "TOTAL CAJAS", "IMPORTE TOTAL ($)"]);
-
-      state.boxes.forEach(b => {
-        sheetData.push([b.name, b.cost, boxTotals[b.id].boxes, boxTotals[b.id].money]);
-      });
-      sheetData.push(["TOTAL SEMANAL", "—", grandBoxes, grandMoney]);
+      sheetData.push(["RESUMEN DE NÓMINA"]);
+      sheetData.push(["Total Percepciones", p.grandMoney]);
+      sheetData.push(["Descuentos", p.deductions]);
+      sheetData.push(["Neto a Pagar", p.netPay]);
 
       const ws = XLSX.utils.aoa_to_sheet(sheetData);
-      XLSX.utils.book_append_sheet(wb, ws, "Registro Semanal");
+      XLSX.utils.book_append_sheet(wb, ws, `Semana_${p.weekInfo.week52}`);
 
-      const filename = `Empaque_Bell_Pepper_${state.workerName ? state.workerName.replace(/\s+/g, '_') : 'Reporte'}_${state.weekStart}.xlsx`;
+      const cleanWorker = p.name ? p.name.replace(/\s+/g, "_") : "Nomina";
+      const filename = `Recibo_AGRH_Sem${p.weekInfo.week52}_${cleanWorker}.xlsx`;
       XLSX.writeFile(wb, filename);
-      notify("Reporte Excel (.xlsx) generado y descargado.");
+      notify(`Excel de Semana ${p.weekInfo.week52} / 52 descargado.`);
     }
 
     function bindEvents() {
-      const workerInput = document.getElementById("workerName");
-      const weekInput = document.getElementById("weekDate");
+      const workerCodeInput = document.getElementById("workerCode");
+      const workerNameInput = document.getElementById("workerName");
+      const weekDateInput = document.getElementById("weekDate");
+      const weekNumberSelect = document.getElementById("weekNumberSelect");
+      const deductionsInput = document.getElementById("deductionsInput");
       const rateBoxSelect = document.getElementById("rateBoxSelect");
       const rateCostInput = document.getElementById("rateCostInput");
       const saveRateBtn = document.getElementById("saveRateBtn");
@@ -925,21 +1339,48 @@
       const quickQtyInput = document.getElementById("quickQtyInput");
       const weekCompletedCheck = document.getElementById("weekCompletedCheck");
 
-      workerInput.value = state.workerName;
-      weekInput.value = state.weekStart;
+      workerCodeInput.value = state.workerCode;
+      workerNameInput.value = state.workerName;
+      weekDateInput.value = state.refDate;
+      deductionsInput.value = Number(state.deductions).toFixed(2);
       weekCompletedCheck.checked = state.weekCompleted;
 
-      workerInput.addEventListener("input", e => {
+      workerCodeInput.addEventListener("input", e => {
+        state.workerCode = e.target.value;
+        saveState();
+      });
+
+      workerNameInput.addEventListener("input", e => {
         state.workerName = e.target.value;
         saveState();
       });
 
-      weekInput.addEventListener("change", e => {
-        const wed = getWednesdayDateStr(e.target.value);
-        state.weekStart = wed;
-        weekInput.value = wed;
+      weekDateInput.addEventListener("change", e => {
+        const info = getCycleWeekInfoFromDate(e.target.value);
+        state.refDate = e.target.value || info.startIso;
+        state.weekNumber = info.week52;
+        renderWeekSelector();
         saveState();
-        notify(`Semana ajustada al miércoles ${wed}.`);
+        notify(`Fecha vinculada a Semana ${info.week52} / 52 (${info.rangeLabel}).`);
+      });
+
+      weekNumberSelect.addEventListener("change", e => {
+        const info = getCycleWeekInfoFromNumber(e.target.value);
+        state.weekNumber = info.week52;
+        state.refDate = info.startIso;
+        weekDateInput.value = info.startIso;
+        renderWeekSelector();
+        saveState();
+        notify(`Semana cambiada a ${info.week52} / 52 (${info.rangeLabel}).`);
+      });
+
+      deductionsInput.addEventListener("input", e => {
+        const num = parseFloat(e.target.value);
+        state.deductions = Number.isFinite(num) && num >= 0 ? num : 0;
+        saveState();
+        if (document.getElementById("receiptBox").classList.contains("active")) {
+          generateReport(false);
+        }
       });
 
       rateBoxSelect.addEventListener("change", syncRateInputFromSelect);
@@ -1031,27 +1472,27 @@
         notify(state.weekCompleted ? "Semana marcada como alimentada." : "Marca de semana alimentada quitada.");
       });
 
-      document.getElementById("generateReportBtn").addEventListener("click", generateReport);
+      document.getElementById("generateReportBtn").addEventListener("click", () => generateReport(true));
+
+      document.getElementById("downloadPayrollPngBtn").addEventListener("click", () => {
+        const p = getPayrollData();
+        const dataUrl = drawPayrollCanvas();
+        const link = document.createElement("a");
+        link.download = `recibo-agrh-sem-${p.weekInfo.week52}.png`;
+        link.href = dataUrl;
+        link.click();
+        notify(`Recibo PNG de Semana ${p.weekInfo.week52} descargado.`);
+      });
 
       document.getElementById("copyWhatsappBtn").addEventListener("click", async () => {
         const text = buildReportString();
         try {
           await navigator.clipboard.writeText(text);
-          notify("Resumen copiado al portapapeles para WhatsApp.");
+          notify("Resumen del recibo copiado al portapapeles para WhatsApp.");
         } catch (err) {
-          document.getElementById("receiptBox").classList.add("active");
-          document.getElementById("receiptText").textContent = text;
-          notify("No se pudo copiar automático; el texto quedó listo en el recibo para copiar.");
+          generateReport(false);
+          notify("Texto listo en el recibo para copiar manualmente.");
         }
-      });
-
-      document.getElementById("downloadPngBtn").addEventListener("click", () => {
-        const dataUrl = drawReceiptCanvas();
-        const link = document.createElement("a");
-        link.download = `recibo-empaque-${state.weekStart}.png`;
-        link.href = dataUrl;
-        link.click();
-        notify("Imagen PNG del recibo descargada para enviar por WhatsApp.");
       });
 
       document.getElementById("exportExcelBtn").addEventListener("click", exportToExcel);
@@ -1066,6 +1507,8 @@
 
       document.getElementById("confirmResetBtn").addEventListener("click", () => {
         state.matrix = createEmptyMatrix(state.boxes);
+        state.deductions = 0;
+        deductionsInput.value = "0.00";
         state.weekCompleted = false;
         weekCompletedCheck.checked = false;
         saveState();
@@ -1078,6 +1521,7 @@
     }
 
     function renderAll() {
+      renderWeekSelector();
       renderSelects();
       renderRatesStrip();
       applyLockUI();
