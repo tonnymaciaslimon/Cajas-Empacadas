@@ -485,7 +485,7 @@
           <select id="weekNumberSelect"></select>
         </div>
       </div>
-      <div class="status-toast" id="statusToast">Sistema listo. Captura y modifica datos libremente.</div>
+      <div class="status-toast" id="statusToast">Sistema listo. Descuento fijo semanal de sindicato: $2.00.</div>
     </section>
 
     <!-- TARJETA 2: REGISTRO DIARIO DE EMPAQUE (MIÉRCOLES A MARTES) -->
@@ -571,13 +571,6 @@
       </div>
       <div class="summary-grid" id="boxSummaryGrid"></div>
 
-      <div class="grid-controls" style="margin-top:12px; max-width:340px;">
-        <div>
-          <label for="deductionsInput">Descuentos del recibo ($)</label>
-          <input type="number" id="deductionsInput" min="0" step="0.01" placeholder="0.00" value="0.00" />
-        </div>
-      </div>
-
       <div class="check-row">
         <input type="checkbox" id="weekCompletedCheck" />
         <label for="weekCompletedCheck" style="margin:0; color:var(--text-main); cursor:pointer;">
@@ -623,8 +616,8 @@
               <span class="val" id="ticketTotalPerceptions">$0.00</span>
             </div>
             <div class="ticket-row">
-              <span>Descuentos</span>
-              <span class="val" id="ticketDeductions">$0.00</span>
+              <span>Descuentos (Sindicato)</span>
+              <span class="val" id="ticketDeductions">$2.00</span>
             </div>
             <div class="ticket-row net-row">
               <span>Neto a Pagar</span>
@@ -649,8 +642,8 @@
   <canvas id="receiptCanvas" width="900" height="1180"></canvas>
 
   <script>
-    // Desplazamiento respecto al inicio de la semana (Martes = 0):
-    // Miércoles = +1, Jueves = +2, Viernes = +3, Sábado = +4, Domingo = +5, Lunes = +6, Martes = +7
+    const UNION_DEDUCTION = 2.00;
+
     const DAYS = [
       { key: "miercoles", label: "MIÉRCOLES", offsetFromTue: 1, ticketLabel: "Miércoles:" },
       { key: "jueves", label: "JUEVES", offsetFromTue: 2, ticketLabel: "Jueves:" },
@@ -682,7 +675,7 @@
       { id: "bolsa10_4", name: "BOLSA 10/4", cost: 1.50 }
     ];
 
-    const STORAGE_KEY = "empaque_bell_pepper_agrh_v5";
+    const STORAGE_KEY = "empaque_bell_pepper_agrh_v6";
 
     const ANCHOR_DATE = new Date(2026, 10, 24, 12, 0, 0);
     const ANCHOR_WEEK = 27;
@@ -773,7 +766,6 @@
       workerName: "",
       refDate: initialWeek.startIso,
       weekNumber: initialWeek.week52,
-      deductions: 0,
       ratesLocked: false,
       weekCompleted: false,
       boxes: DEFAULT_BOXES.map(b => ({ ...b })),
@@ -826,7 +818,6 @@
           state.weekNumber = parsed.weekNumber
             ? Math.min(52, Math.max(1, parseInt(parsed.weekNumber, 10) || info.week52))
             : info.week52;
-          state.deductions = Number.isFinite(Number(parsed.deductions)) ? Math.max(0, Number(parsed.deductions)) : 0;
           state.ratesLocked = Boolean(parsed.ratesLocked);
           state.weekCompleted = Boolean(parsed.weekCompleted);
           state.boxes = parsed.boxes.map(b => ({
@@ -879,7 +870,8 @@
         grandMoney += money;
       });
 
-      const deductions = Number(state.deductions) || 0;
+      // Descuento fijo semanal de $2.00 por sindicato
+      const deductions = UNION_DEDUCTION;
       const netPay = Math.max(0, grandMoney - deductions);
 
       return { dayTotals, boxTotals, grandBoxes, grandMoney, deductions, netPay };
@@ -1124,7 +1116,7 @@
       });
       lines.push("----------------------------------------");
       lines.push(`Total Percepciones: ${formatMoney(p.grandMoney)}`);
-      lines.push(`Descuentos:         ${formatMoney(p.deductions)}`);
+      lines.push(`Descuentos (Sindicato): ${formatMoney(p.deductions)}`);
       lines.push(`Neto a Pagar:       ${formatMoney(p.netPay)}`);
       lines.push(`Total cajas:        ${p.grandBoxes}`);
       lines.push("----------------------------------------");
@@ -1167,7 +1159,7 @@
       document.getElementById("receiptBox").classList.add("active");
 
       if (showToast) {
-        notify(`Recibo generado para Semana ${p.weekInfo.week52} (${p.weekInfo.rangeLabel}).`);
+        notify(`Recibo generado para Semana ${p.weekInfo.week52} con descuento de sindicato (${formatMoney(p.deductions)}).`);
       }
     }
 
@@ -1244,8 +1236,8 @@
 
       ctx.textAlign = "left";
       ctx.fillStyle = "#cbd5e1";
-      ctx.font = "21px sans-serif";
-      ctx.fillText("Descuentos", 465, 314);
+      ctx.font = "20px sans-serif";
+      ctx.fillText("Descuentos (Sindicato)", 465, 314);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#f87171";
@@ -1336,7 +1328,7 @@
       sheetData.push([]);
       sheetData.push(["RESUMEN DE NÓMINA"]);
       sheetData.push(["Total Percepciones", p.grandMoney]);
-      sheetData.push(["Descuentos", p.deductions]);
+      sheetData.push(["Descuentos (Sindicato)", p.deductions]);
       sheetData.push(["Neto a Pagar", p.netPay]);
 
       const ws = XLSX.utils.aoa_to_sheet(sheetData);
@@ -1353,7 +1345,6 @@
       const workerNameInput = document.getElementById("workerName");
       const weekDateInput = document.getElementById("weekDate");
       const weekNumberSelect = document.getElementById("weekNumberSelect");
-      const deductionsInput = document.getElementById("deductionsInput");
       const rateBoxSelect = document.getElementById("rateBoxSelect");
       const rateCostInput = document.getElementById("rateCostInput");
       const saveRateBtn = document.getElementById("saveRateBtn");
@@ -1366,7 +1357,6 @@
       workerCodeInput.value = state.workerCode;
       workerNameInput.value = state.workerName;
       weekDateInput.value = state.refDate;
-      deductionsInput.value = Number(state.deductions).toFixed(2);
       weekCompletedCheck.checked = state.weekCompleted;
 
       workerCodeInput.addEventListener("input", e => {
@@ -1400,15 +1390,6 @@
         renderTable();
         saveState();
         notify(`Semana cambiada a ${info.week52} / 52 (${info.rangeLabel}).`);
-      });
-
-      deductionsInput.addEventListener("input", e => {
-        const num = parseFloat(e.target.value);
-        state.deductions = Number.isFinite(num) && num >= 0 ? num : 0;
-        saveState();
-        if (document.getElementById("receiptBox").classList.contains("active")) {
-          generateReport(false);
-        }
       });
 
       rateBoxSelect.addEventListener("change", syncRateInputFromSelect);
@@ -1535,8 +1516,6 @@
 
       document.getElementById("confirmResetBtn").addEventListener("click", () => {
         state.matrix = createEmptyMatrix(state.boxes);
-        state.deductions = 0;
-        deductionsInput.value = "0.00";
         state.weekCompleted = false;
         weekCompletedCheck.checked = false;
         saveState();
