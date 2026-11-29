@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -5,6 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Empaque Control — Bell Pepper</title>
   <style>
+    /* =====================================================================
+       1. VARIABLES Y ESTÉTICA OSCURA TIPO iOS
+          - Fondo principal: #090d14
+          - Superficies: #121924 / #182130 / #1b2432 / #222d3d
+          - Acentos: azul metálico (#4ea8ff) y verde limón (#a3e635)
+       ===================================================================== */
     :root {
       --bg-main: #090d14;
       --bg-card: #121924;
@@ -33,6 +40,7 @@
       color: var(--text-main);
       min-height: 100vh;
       padding: 14px;
+      font-variant-numeric: tabular-nums;
     }
 
     .app {
@@ -68,6 +76,16 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .live-date-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--lime);
+      background: rgba(163, 230, 53, 0.09);
+      border: 1px solid rgba(163, 230, 53, 0.28);
+      padding: 5px 10px;
+      border-radius: 999px;
     }
 
     .lime-text {
@@ -132,6 +150,11 @@
 
     button:active {
       transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     .btn-blue {
@@ -238,6 +261,16 @@
       border-radius: 9px;
     }
 
+    .cell-input::-webkit-outer-spin-button,
+    .cell-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .cell-input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -315,7 +348,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 12px;
       font-size: 0.88rem;
       color: var(--text-main);
     }
@@ -333,11 +366,13 @@
 </head>
 <body>
   <div class="app">
-    <!-- 1. ENCABEZADO SUPERIOR: EMPACADOR(A) Y SEMANA -->
-    <section class="card">
+    <!-- ===================================================================
+         1. TARJETA SUPERIOR: ENCABEZADO, FECHA REAL EN VIVO, EMPACADOR(A) Y SEMANA
+         =================================================================== -->
+    <section class="card" aria-label="Encabezado y fecha real">
       <div class="section-title">
         <span>EMPAQUE CONTROL — BELL PEPPER</span>
-        <span class="lime-text" id="weekLabel">Semana: Miércoles a Martes</span>
+        <span class="live-date-badge" id="liveTodayBadge">Fecha de hoy: cargando...</span>
       </div>
       <div class="top-bar">
         <div>
@@ -352,14 +387,33 @@
       <div class="status-toast" id="statusToast">Listo para capturar y modificar datos.</div>
     </section>
 
-    <!-- 2. COSTO PROTEGIDO POR TIPO DE CAJA + ALTA DE CAJA + CAPTURA RÁPIDA -->
-    <section class="card">
+    <!-- ===================================================================
+         2. SEGUNDA TARJETA: REGISTRO DIARIO (MIÉRCOLES A MARTES)
+         =================================================================== -->
+    <section class="card" aria-label="Registro diario de miércoles a martes">
+      <div class="section-title">
+        <span>REGISTRO DIARIO (MIÉRCOLES A MARTES)</span>
+        <span class="blue-text" id="weekRangeLabel">Semana: Miércoles a Martes</span>
+      </div>
+      <div class="table-wrap">
+        <table id="gridTable">
+          <thead></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. TERCERA TARJETA: COSTOS POR TIPO DE CAJA Y CAPTURA RÁPIDA
+         =================================================================== -->
+    <section class="card" aria-label="Costos por tipo de caja y captura rápida">
       <div class="section-title">
         <span>COSTOS POR TIPO DE CAJA Y CAPTURA RÁPIDA</span>
         <button type="button" class="btn-muted" id="toggleLockBtn">🔓 Tarifas desbloqueadas</button>
       </div>
 
-      <!-- Ajuste protegido de costo por tipo de caja -->
+      <!-- Control protegido de costo por tipo de caja -->
       <div class="grid-controls">
         <div>
           <label for="rateBoxSelect">Tipo de caja (costo)</label>
@@ -401,7 +455,7 @@
         </div>
         <div>
           <label for="quickQtyInput">Cajas a sumar (queda en 0 al agregar)</label>
-          <input type="number" id="quickQtyInput" min="0" step="1" placeholder="0" value="0" />
+          <input type="number" id="quickQtyInput" min="0" step="any" placeholder="0" value="0" />
         </div>
         <div>
           <button type="button" class="btn-lime" id="quickAddBtn" style="width:100%;">Agregar cajas</button>
@@ -412,23 +466,10 @@
       <div class="rates-strip" id="ratesStrip"></div>
     </section>
 
-    <!-- 3. TABLA SEMANAL (MIÉRCOLES A MARTES) -->
-    <section class="card">
-      <div class="section-title">
-        <span>REGISTRO DIARIO (MIÉRCOLES A MARTES)</span>
-        <span class="blue-text">Puedes teclear directo en cada celda</span>
-      </div>
-      <div class="table-wrap">
-        <table id="gridTable">
-          <thead></thead>
-          <tbody></tbody>
-          <tfoot></tfoot>
-        </table>
-      </div>
-    </section>
-
-    <!-- 4. RESÚMENES SEPARADOS POR CAJA, REPORTE Y RESPALDO -->
-    <section class="card">
+    <!-- ===================================================================
+         4. CUARTA TARJETA: RESUMEN SEPARADO POR CAJA, REPORTE Y RESPALDO
+         =================================================================== -->
+    <section class="card" aria-label="Resumen separado por tipo de caja, recibo y respaldo">
       <div class="section-title">
         <span>RESUMEN SEPARADO POR TIPO DE CAJA</span>
         <span class="lime-text" id="grandTotalHeader">Total Semanal: $0.00</span>
@@ -473,587 +514,669 @@
   <canvas id="receiptCanvas" width="900" height="1200"></canvas>
 
   <script>
-    const DAYS = [
-      { key: "miercoles", label: "MIÉRCOLES" },
-      { key: "jueves", label: "JUEVES" },
-      { key: "viernes", label: "VIERNES" },
-      { key: "sabado", label: "SÁBADO" },
-      { key: "domingo", label: "DOMINGO" },
-      { key: "lunes", label: "LUNES" },
-      { key: "martes", label: "MARTES" }
-    ];
+    (function () {
+      'use strict';
 
-    const DEFAULT_BOXES = [
-      { id: "25lb", name: "25 LIBRAS", cost: 2.00 },
-      { id: "15lb", name: "15 LIBRAS", cost: 1.50 },
-      { id: "5lb", name: "5 LIBRAS", cost: 0.50 },
-      { id: "rpc", name: "RPC", cost: 2.50 },
-      { id: "bolsa8_6", name: "BOLSA 8/6", cost: 2.20 },
-      { id: "bolsa20_4", name: "BOLSA 20/4", cost: 3.50 },
-      { id: "bolsa10_4", name: "BOLSA 10/4", cost: 1.50 }
-    ];
+      var DAYS = [
+        { key: 'miercoles', label: 'MIÉRCOLES' },
+        { key: 'jueves', label: 'JUEVES' },
+        { key: 'viernes', label: 'VIERNES' },
+        { key: 'sabado', label: 'SÁBADO' },
+        { key: 'domingo', label: 'DOMINGO' },
+        { key: 'lunes', label: 'LUNES' },
+        { key: 'martes', label: 'MARTES' }
+      ];
 
-    const STORAGE_KEY = "empaque_bell_pepper_v1";
+      var DEFAULT_BOXES = [
+        { id: '25lb', name: '25 LIBRAS', cost: 2.00 },
+        { id: '15lb', name: '15 LIBRAS', cost: 1.50 },
+        { id: '5lb', name: '5 LIBRAS', cost: 0.50 },
+        { id: 'rpc', name: 'RPC', cost: 2.50 },
+        { id: 'bolsa8_6', name: 'BOLSA 8/6', cost: 2.20 },
+        { id: 'bolsa20_4', name: 'BOLSA 20/4', cost: 3.50 },
+        { id: 'bolsa10_4', name: 'BOLSA 10/4', cost: 1.50 }
+      ];
 
-    function getWednesdayDateStr(dateInputStr) {
-      const base = dateInputStr ? new Date(dateInputStr + "T12:00:00") : new Date();
-      if (Number.isNaN(base.getTime())) return "2026-11-18";
-      const dayOfWeek = base.getDay(); // 0=Dom, 1=Lun, 2=Mar, 3=Mié...
-      const diff = (dayOfWeek - 3 + 7) % 7;
-      base.setDate(base.getDate() - diff);
-      return base.toISOString().slice(0, 10);
-    }
+      var STORAGE_KEY = 'empaque_bell_pepper_v2';
 
-    function createEmptyMatrix(boxes) {
-      const matrix = {};
-      DAYS.forEach(d => {
-        matrix[d.key] = {};
-        boxes.forEach(b => {
-          matrix[d.key][b.id] = 0;
-        });
-      });
-      return matrix;
-    }
-
-    let state = {
-      workerName: "",
-      weekStart: getWednesdayDateStr(),
-      ratesLocked: false,
-      weekCompleted: false,
-      boxes: DEFAULT_BOXES.map(b => ({ ...b })),
-      matrix: createEmptyMatrix(DEFAULT_BOXES)
-    };
-
-    function notify(msg, isError = false) {
-      const el = document.getElementById("statusToast");
-      el.textContent = msg;
-      el.style.color = isError ? "#f87171" : "#a3e635";
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        notify("Aviso: no se pudo guardar en almacenamiento local.", true);
+      function toLocalISO(dateObj) {
+        var dt = dateObj instanceof Date && !Number.isNaN(dateObj.getTime()) ? dateObj : new Date();
+        return (
+          dt.getFullYear() + '-' +
+          String(dt.getMonth() + 1).padStart(2, '0') + '-' +
+          String(dt.getDate()).padStart(2, '0')
+        );
       }
-    }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.boxes) && parsed.boxes.length > 0) {
-          state.workerName = parsed.workerName || "";
-          state.weekStart = getWednesdayDateStr(parsed.weekStart);
-          state.ratesLocked = Boolean(parsed.ratesLocked);
-          state.weekCompleted = Boolean(parsed.weekCompleted);
-          state.boxes = parsed.boxes.map(b => ({
-            id: String(b.id),
-            name: String(b.name),
-            cost: Number(b.cost) || 0
-          }));
-          const freshMatrix = createEmptyMatrix(state.boxes);
-          DAYS.forEach(d => {
-            state.boxes.forEach(b => {
-              const val = parsed.matrix && parsed.matrix[d.key] ? Number(parsed.matrix[d.key][b.id]) : 0;
-              freshMatrix[d.key][b.id] = Number.isFinite(val) && val >= 0 ? val : 0;
-            });
+      /* Fecha real del día de hoy formateada en español */
+      function formatRealTodayDate(now) {
+        var d = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
+        var formattedDate = '';
+        try {
+          formattedDate = d.toLocaleDateString('es-MX', {
+            weekday: 'long',
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
           });
-          state.matrix = freshMatrix;
+        } catch (err) {
+          formattedDate = toLocalISO(d);
         }
-      } catch (e) {
-        // Si hay datos corruptos, conserva valores iniciales limpios
+        var timePart = (
+          String(d.getHours()).padStart(2, '0') + ':' +
+          String(d.getMinutes()).padStart(2, '0') + ':' +
+          String(d.getSeconds()).padStart(2, '0')
+        );
+        return formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1) + ' · ' + timePart;
       }
-    }
 
-    function formatMoney(num) {
-      return "$" + (Number(num) || 0).toFixed(2);
-    }
-
-    function computeTotals() {
-      const dayTotals = {};
-      const boxTotals = {};
-      let grandBoxes = 0;
-      let grandMoney = 0;
-
-      state.boxes.forEach(b => {
-        boxTotals[b.id] = { boxes: 0, money: 0 };
-      });
-
-      DAYS.forEach(d => {
-        let boxes = 0;
-        let money = 0;
-        state.boxes.forEach(b => {
-          const qty = Number(state.matrix[d.key][b.id]) || 0;
-          const subtotal = qty * (Number(b.cost) || 0);
-          boxes += qty;
-          money += subtotal;
-          boxTotals[b.id].boxes += qty;
-          boxTotals[b.id].money += subtotal;
-        });
-        dayTotals[d.key] = { boxes, money };
-        grandBoxes += boxes;
-        grandMoney += money;
-      });
-
-      return { dayTotals, boxTotals, grandBoxes, grandMoney };
-    }
-
-    function renderSelects() {
-      const rateSel = document.getElementById("rateBoxSelect");
-      const quickBoxSel = document.getElementById("quickBoxSelect");
-      const quickDaySel = document.getElementById("quickDaySelect");
-
-      const prevRateId = rateSel.value;
-      const prevQuickBox = quickBoxSel.value;
-      const prevQuickDay = quickDaySel.value;
-
-      rateSel.innerHTML = "";
-      quickBoxSel.innerHTML = "";
-
-      state.boxes.forEach(b => {
-        const opt1 = document.createElement("option");
-        opt1.value = b.id;
-        opt1.textContent = `${b.name} (${formatMoney(b.cost)})`;
-        rateSel.appendChild(opt1);
-
-        const opt2 = document.createElement("option");
-        opt2.value = b.id;
-        opt2.textContent = `${b.name} — ${formatMoney(b.cost)}`;
-        quickBoxSel.appendChild(opt2);
-      });
-
-      if (prevRateId && state.boxes.some(b => b.id === prevRateId)) rateSel.value = prevRateId;
-      if (prevQuickBox && state.boxes.some(b => b.id === prevQuickBox)) quickBoxSel.value = prevQuickBox;
-
-      if (!quickDaySel.options.length) {
-        DAYS.forEach(d => {
-          const opt = document.createElement("option");
-          opt.value = d.key;
-          opt.textContent = d.label;
-          quickDaySel.appendChild(opt);
-        });
-      }
-      if (prevQuickDay) quickDaySel.value = prevQuickDay;
-
-      syncRateInputFromSelect();
-    }
-
-    function syncRateInputFromSelect() {
-      const selectedId = document.getElementById("rateBoxSelect").value;
-      const box = state.boxes.find(b => b.id === selectedId);
-      const costInput = document.getElementById("rateCostInput");
-      if (box) {
-        costInput.value = Number(box.cost).toFixed(2);
-      }
-    }
-
-    function applyLockUI() {
-      const locked = state.ratesLocked;
-      document.getElementById("rateCostInput").disabled = locked;
-      document.getElementById("saveRateBtn").disabled = locked;
-      document.getElementById("newBoxName").disabled = locked;
-      document.getElementById("newBoxCost").disabled = locked;
-      document.getElementById("addBoxBtn").disabled = locked;
-      document.getElementById("toggleLockBtn").textContent = locked
-        ? "🔒 Tarifas bloqueadas (clic para editar)"
-        : "🔓 Tarifas desbloqueadas";
-    }
-
-    function renderRatesStrip() {
-      const strip = document.getElementById("ratesStrip");
-      strip.innerHTML = "";
-      state.boxes.forEach(b => {
-        const chip = document.createElement("div");
-        chip.className = "rate-chip";
-        chip.innerHTML = `<strong>${b.name}:</strong><span>${formatMoney(b.cost)}</span>`;
-        strip.appendChild(chip);
-      });
-    }
-
-    function renderTable() {
-      const thead = document.querySelector("#gridTable thead");
-      const tbody = document.querySelector("#gridTable tbody");
-      const tfoot = document.querySelector("#gridTable tfoot");
-      const { dayTotals, boxTotals, grandBoxes, grandMoney } = computeTotals();
-
-      let headHtml = `<tr><th>DÍA</th>`;
-      state.boxes.forEach(b => {
-        headHtml += `<th>${b.name}<br><span class="lime-text">${formatMoney(b.cost)}</span></th>`;
-      });
-      headHtml += `<th>TOTAL CAJAS</th><th>TOTAL DÍA ($)</th></tr>`;
-      thead.innerHTML = headHtml;
-
-      let bodyHtml = "";
-      DAYS.forEach(d => {
-        bodyHtml += `<tr><td class="day-cell">${d.label}</td>`;
-        state.boxes.forEach(b => {
-          const val = state.matrix[d.key][b.id] || 0;
-          bodyHtml += `
-            <td>
-              <input
-                type="number"
-                class="cell-input"
-                min="0"
-                step="1"
-                data-day="${d.key}"
-                data-box="${b.id}"
-                value="${val === 0 ? "" : val}"
-                placeholder="0"
-              />
-            </td>
-          `;
-        });
-        bodyHtml += `
-          <td class="day-total">${dayTotals[d.key].boxes}</td>
-          <td class="day-total">${formatMoney(dayTotals[d.key].money)}</td>
-        </tr>`;
-      });
-      tbody.innerHTML = bodyHtml;
-
-      let footHtml = `<tr><td class="grand-cell">TOTAL CAJAS</td>`;
-      state.boxes.forEach(b => {
-        footHtml += `<td class="grand-cell">${boxTotals[b.id].boxes}</td>`;
-      });
-      footHtml += `<td class="grand-cell">${grandBoxes}</td><td class="grand-cell">${formatMoney(grandMoney)}</td></tr>`;
-      tfoot.innerHTML = footHtml;
-
-      tbody.querySelectorAll(".cell-input").forEach(input => {
-        input.addEventListener("input", e => {
-          const dayKey = e.target.dataset.day;
-          const boxId = e.target.dataset.box;
-          const num = parseFloat(e.target.value);
-          const clean = Number.isFinite(num) && num >= 0 ? num : 0;
-          state.matrix[dayKey][boxId] = clean;
-          saveState();
-          updateTotalsOnly();
-        });
-      });
-    }
-
-    function updateTotalsOnly() {
-      const { dayTotals, boxTotals, grandBoxes, grandMoney } = computeTotals();
-      const tbody = document.querySelector("#gridTable tbody");
-      const tfoot = document.querySelector("#gridTable tfoot");
-
-      const rows = tbody.querySelectorAll("tr");
-      DAYS.forEach((d, idx) => {
-        const cells = rows[idx].querySelectorAll("td");
-        cells[cells.length - 2].textContent = dayTotals[d.key].boxes;
-        cells[cells.length - 1].textContent = formatMoney(dayTotals[d.key].money);
-      });
-
-      const footCells = tfoot.querySelectorAll("td");
-      state.boxes.forEach((b, idx) => {
-        footCells[idx + 1].textContent = boxTotals[b.id].boxes;
-      });
-      footCells[footCells.length - 2].textContent = grandBoxes;
-      footCells[footCells.length - 1].textContent = formatMoney(grandMoney);
-
-      document.getElementById("grandTotalHeader").textContent = `Total Semanal: ${formatMoney(grandMoney)}`;
-      renderBoxSummary();
-    }
-
-    function renderBoxSummary() {
-      const grid = document.getElementById("boxSummaryGrid");
-      const { boxTotals } = computeTotals();
-      grid.innerHTML = "";
-
-      state.boxes.forEach(b => {
-        const info = boxTotals[b.id];
-        const card = document.createElement("div");
-        card.className = "box-card";
-        card.innerHTML = `
-          <h4>${b.name}</h4>
-          <div class="metric">Costo unitario: <strong>${formatMoney(b.cost)}</strong></div>
-          <div class="metric">Cajas en semana: <strong>${info.boxes}</strong></div>
-          <div class="metric">Ganancia en caja: <strong>${formatMoney(info.money)}</strong></div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function buildReportString() {
-      const { dayTotals, boxTotals, grandBoxes, grandMoney } = computeTotals();
-      const name = state.workerName.trim() || "Sin nombre";
-      const statusTxt = state.weekCompleted ? "SEMANA ALIMENTADA (VERIFICADA)" : "EN CAPTURA";
-
-      let lines = [];
-      lines.push("RECIBO SEMANAL DE EMPAQUE — BELL PEPPER");
-      lines.push(`Empacador(a): ${name}`);
-      lines.push(`Semana (Miércoles): ${state.weekStart}`);
-      lines.push(`Estado: ${statusTxt}`);
-      lines.push("----------------------------------------");
-      lines.push("RESUMEN POR DÍA:");
-      DAYS.forEach(d => {
-        lines.push(`• ${d.label}: ${dayTotals[d.key].boxes} cajas -> ${formatMoney(dayTotals[d.key].money)}`);
-      });
-      lines.push("----------------------------------------");
-      lines.push("RESUMEN SEPARADO POR CAJA:");
-      state.boxes.forEach(b => {
-        const bt = boxTotals[b.id];
-        lines.push(`• ${b.name} (${formatMoney(b.cost)}): ${bt.boxes} cajas -> ${formatMoney(bt.money)}`);
-      });
-      lines.push("----------------------------------------");
-      lines.push(`TOTAL CAJAS SEMANA: ${grandBoxes}`);
-      lines.push(`IMPORTE TOTAL SEMANA: ${formatMoney(grandMoney)}`);
-      return lines.join("\n");
-    }
-
-    function generateReport() {
-      const text = buildReportString();
-      const box = document.getElementById("receiptBox");
-      document.getElementById("receiptText").textContent = text;
-      document.getElementById("receiptStatusBadge").textContent = state.weekCompleted
-        ? "Semana alimentada"
-        : "Borrador semanal";
-      box.classList.add("active");
-      notify("Reporte generado al pie.");
-    }
-
-    function drawReceiptCanvas() {
-      const canvas = document.getElementById("receiptCanvas");
-      const ctx = canvas.getContext("2d");
-      const lines = buildReportString().split("\n");
-
-      ctx.fillStyle = "#090d14";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = "#141c29";
-      ctx.fillRect(36, 36, canvas.width - 72, canvas.height - 72);
-
-      ctx.strokeStyle = "#a3e635";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
-
-      ctx.font = "bold 22px monospace";
-      let y = 84;
-      lines.forEach((line, i) => {
-        if (i === 0) ctx.fillStyle = "#4ea8ff";
-        else if (line.startsWith("IMPORTE TOTAL")) ctx.fillStyle = "#a3e635";
-        else ctx.fillStyle = "#f3f6fb";
-        ctx.fillText(line.slice(0, 62), 62, y);
-        y += 30;
-      });
-
-      return canvas.toDataURL("image/png");
-    }
-
-    function bindEvents() {
-      const workerInput = document.getElementById("workerName");
-      const weekInput = document.getElementById("weekDate");
-      const rateBoxSelect = document.getElementById("rateBoxSelect");
-      const rateCostInput = document.getElementById("rateCostInput");
-      const saveRateBtn = document.getElementById("saveRateBtn");
-      const toggleLockBtn = document.getElementById("toggleLockBtn");
-      const addBoxBtn = document.getElementById("addBoxBtn");
-      const quickAddBtn = document.getElementById("quickAddBtn");
-      const quickQtyInput = document.getElementById("quickQtyInput");
-      const weekCompletedCheck = document.getElementById("weekCompletedCheck");
-
-      workerInput.value = state.workerName;
-      weekInput.value = state.weekStart;
-      weekCompletedCheck.checked = state.weekCompleted;
-      document.getElementById("weekLabel").textContent = `Semana desde Miércoles: ${state.weekStart}`;
-
-      workerInput.addEventListener("input", e => {
-        state.workerName = e.target.value;
-        saveState();
-      });
-
-      weekInput.addEventListener("change", e => {
-        const wed = getWednesdayDateStr(e.target.value);
-        state.weekStart = wed;
-        weekInput.value = wed;
-        document.getElementById("weekLabel").textContent = `Semana desde Miércoles: ${wed}`;
-        saveState();
-        notify(`Semana ajustada al miércoles ${wed}.`);
-      });
-
-      rateBoxSelect.addEventListener("change", syncRateInputFromSelect);
-
-      saveRateBtn.addEventListener("click", () => {
-        if (state.ratesLocked) {
-          notify("Desbloquea las tarifas primero para modificar el costo.", true);
-          return;
+      function updateRealClockBadge() {
+        var badge = document.getElementById('liveTodayBadge');
+        if (badge) {
+          badge.textContent = 'Fecha de hoy: ' + formatRealTodayDate(new Date());
         }
-        const id = rateBoxSelect.value;
-        const val = parseFloat(rateCostInput.value);
-        if (!Number.isFinite(val) || val < 0) {
-          notify("Ingresa un costo válido mayor o igual a 0.", true);
-          return;
+      }
+
+      /* Ajusta cualquier fecha al miércoles de esa semana sin desfase UTC */
+      function getWednesdayDateStr(dateInputStr) {
+        var base;
+        if (typeof dateInputStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInputStr.trim())) {
+          var parts = dateInputStr.trim().split('-');
+          base = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        } else {
+          var now = new Date();
+          base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         }
-        const box = state.boxes.find(b => b.id === id);
+        if (Number.isNaN(base.getTime())) {
+          var fallback = new Date();
+          base = new Date(fallback.getFullYear(), fallback.getMonth(), fallback.getDate());
+        }
+        var dayOfWeek = base.getDay(); // 0=Dom, 1=Lun, 2=Mar, 3=Mié...
+        var diff = (dayOfWeek - 3 + 7) % 7;
+        var wed = new Date(base.getFullYear(), base.getMonth(), base.getDate() - diff);
+        return toLocalISO(wed);
+      }
+
+      function formatWeekRangeText(wedISO) {
+        var parts = getWednesdayDateStr(wedISO).split('-');
+        var wed = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        var tue = new Date(wed.getFullYear(), wed.getMonth(), wed.getDate() + 6);
+        var fWed = String(wed.getDate()).padStart(2, '0') + '/' + String(wed.getMonth() + 1).padStart(2, '0') + '/' + wed.getFullYear();
+        var fTue = String(tue.getDate()).padStart(2, '0') + '/' + String(tue.getMonth() + 1).padStart(2, '0') + '/' + tue.getFullYear();
+        return 'Miércoles ' + fWed + ' al Martes ' + fTue;
+      }
+
+      function createEmptyMatrix(boxes) {
+        var matrix = {};
+        DAYS.forEach(function (d) {
+          matrix[d.key] = {};
+          boxes.forEach(function (b) {
+            matrix[d.key][b.id] = 0;
+          });
+        });
+        return matrix;
+      }
+
+      var state = {
+        workerName: '',
+        weekStart: getWednesdayDateStr(),
+        ratesLocked: false,
+        weekCompleted: false,
+        boxes: DEFAULT_BOXES.map(function (b) { return { id: b.id, name: b.name, cost: b.cost }; }),
+        matrix: createEmptyMatrix(DEFAULT_BOXES)
+      };
+
+      function notify(msg, isError) {
+        var el = document.getElementById('statusToast');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.color = isError ? '#f87171' : '#a3e635';
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          notify('Aviso: no se pudo guardar en almacenamiento local.', true);
+        }
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.boxes) && parsed.boxes.length > 0) {
+            state.workerName = typeof parsed.workerName === 'string' ? parsed.workerName : '';
+            state.weekStart = getWednesdayDateStr(parsed.weekStart);
+            state.ratesLocked = Boolean(parsed.ratesLocked);
+            state.weekCompleted = Boolean(parsed.weekCompleted);
+            state.boxes = parsed.boxes.map(function (b, idx) {
+              var cNum = Number(b && b.cost);
+              return {
+                id: String((b && b.id) || ('box_' + idx)),
+                name: String((b && b.name) || ('CAJA ' + (idx + 1))),
+                cost: Number.isFinite(cNum) && cNum >= 0 ? cNum : 0
+              };
+            });
+            var freshMatrix = createEmptyMatrix(state.boxes);
+            DAYS.forEach(function (d) {
+              state.boxes.forEach(function (b) {
+                var val = parsed.matrix && parsed.matrix[d.key] ? Number(parsed.matrix[d.key][b.id]) : 0;
+                freshMatrix[d.key][b.id] = Number.isFinite(val) && val >= 0 ? val : 0;
+              });
+            });
+            state.matrix = freshMatrix;
+          }
+        } catch (e) {
+          // Mantiene estado inicial seguro si falla el parseo
+        }
+      }
+
+      function formatMoney(num) {
+        var n = Number(num);
+        return '$' + (Number.isFinite(n) ? n : 0).toFixed(2);
+      }
+
+      function computeTotals() {
+        var dayTotals = {};
+        var boxTotals = {};
+        var grandBoxes = 0;
+        var grandMoney = 0;
+
+        state.boxes.forEach(function (b) {
+          boxTotals[b.id] = { boxes: 0, money: 0 };
+        });
+
+        DAYS.forEach(function (d) {
+          var boxes = 0;
+          var money = 0;
+          state.boxes.forEach(function (b) {
+            var qty = Number(state.matrix[d.key][b.id]) || 0;
+            var subtotal = qty * (Number(b.cost) || 0);
+            boxes += qty;
+            money += subtotal;
+            boxTotals[b.id].boxes += qty;
+            boxTotals[b.id].money += subtotal;
+          });
+          dayTotals[d.key] = { boxes: boxes, money: money };
+          grandBoxes += boxes;
+          grandMoney += money;
+        });
+
+        return { dayTotals: dayTotals, boxTotals: boxTotals, grandBoxes: grandBoxes, grandMoney: grandMoney };
+      }
+
+      function renderSelects() {
+        var rateSel = document.getElementById('rateBoxSelect');
+        var quickBoxSel = document.getElementById('quickBoxSelect');
+        var quickDaySel = document.getElementById('quickDaySelect');
+
+        var prevRateId = rateSel.value;
+        var prevQuickBox = quickBoxSel.value;
+        var prevQuickDay = quickDaySel.value;
+
+        rateSel.innerHTML = '';
+        quickBoxSel.innerHTML = '';
+
+        state.boxes.forEach(function (b) {
+          var opt1 = document.createElement('option');
+          opt1.value = b.id;
+          opt1.textContent = b.name + ' (' + formatMoney(b.cost) + ')';
+          rateSel.appendChild(opt1);
+
+          var opt2 = document.createElement('option');
+          opt2.value = b.id;
+          opt2.textContent = b.name + ' — ' + formatMoney(b.cost);
+          quickBoxSel.appendChild(opt2);
+        });
+
+        if (prevRateId && state.boxes.some(function (b) { return b.id === prevRateId; })) rateSel.value = prevRateId;
+        if (prevQuickBox && state.boxes.some(function (b) { return b.id === prevQuickBox; })) quickBoxSel.value = prevQuickBox;
+
+        if (!quickDaySel.options.length) {
+          DAYS.forEach(function (d) {
+            var opt = document.createElement('option');
+            opt.value = d.key;
+            opt.textContent = d.label;
+            quickDaySel.appendChild(opt);
+          });
+        }
+        if (prevQuickDay) quickDaySel.value = prevQuickDay;
+
+        syncRateInputFromSelect();
+      }
+
+      function syncRateInputFromSelect() {
+        var selectedId = document.getElementById('rateBoxSelect').value;
+        var box = state.boxes.find(function (b) { return b.id === selectedId; });
+        var costInput = document.getElementById('rateCostInput');
         if (box) {
-          box.cost = val;
+          costInput.value = Number(box.cost).toFixed(2);
+        }
+      }
+
+      function applyLockUI() {
+        var locked = state.ratesLocked;
+        document.getElementById('rateCostInput').disabled = locked;
+        document.getElementById('saveRateBtn').disabled = locked;
+        document.getElementById('newBoxName').disabled = locked;
+        document.getElementById('newBoxCost').disabled = locked;
+        document.getElementById('addBoxBtn').disabled = locked;
+        document.getElementById('toggleLockBtn').textContent = locked
+          ? '🔒 Tarifas bloqueadas (clic para editar)'
+          : '🔓 Tarifas desbloqueadas';
+      }
+
+      function renderRatesStrip() {
+        var strip = document.getElementById('ratesStrip');
+        strip.innerHTML = '';
+        state.boxes.forEach(function (b) {
+          var chip = document.createElement('div');
+          chip.className = 'rate-chip';
+          chip.innerHTML = '<strong>' + b.name + ':</strong><span>' + formatMoney(b.cost) + '</span>';
+          strip.appendChild(chip);
+        });
+      }
+
+      function renderTable() {
+        var thead = document.querySelector('#gridTable thead');
+        var tbody = document.querySelector('#gridTable tbody');
+        var tfoot = document.querySelector('#gridTable tfoot');
+        var totals = computeTotals();
+
+        var headHtml = '<tr><th>DÍA</th>';
+        state.boxes.forEach(function (b) {
+          headHtml += '<th>' + b.name + '<br><span class="lime-text">' + formatMoney(b.cost) + '</span></th>';
+        });
+        headHtml += '<th>TOTAL CAJAS</th><th>TOTAL DÍA ($)</th></tr>';
+        thead.innerHTML = headHtml;
+
+        var bodyHtml = '';
+        DAYS.forEach(function (d) {
+          bodyHtml += '<tr><td class="day-cell">' + d.label + '</td>';
+          state.boxes.forEach(function (b) {
+            var val = state.matrix[d.key][b.id] || 0;
+            bodyHtml +=
+              '<td>' +
+                '<input ' +
+                  'type="number" ' +
+                  'class="cell-input" ' +
+                  'min="0" ' +
+                  'step="any" ' +
+                  'data-day="' + d.key + '" ' +
+                  'data-box="' + b.id + '" ' +
+                  'value="' + (val === 0 ? '' : val) + '" ' +
+                  'placeholder="0" ' +
+                '/>' +
+              '</td>';
+          });
+          bodyHtml +=
+            '<td class="day-total">' + totals.dayTotals[d.key].boxes + '</td>' +
+            '<td class="day-total">' + formatMoney(totals.dayTotals[d.key].money) + '</td>' +
+          '</tr>';
+        });
+        tbody.innerHTML = bodyHtml;
+
+        var footHtml = '<tr><td class="grand-cell">TOTAL CAJAS</td>';
+        state.boxes.forEach(function (b) {
+          footHtml += '<td class="grand-cell">' + totals.boxTotals[b.id].boxes + '</td>';
+        });
+        footHtml +=
+          '<td class="grand-cell">' + totals.grandBoxes + '</td>' +
+          '<td class="grand-cell">' + formatMoney(totals.grandMoney) + '</td>' +
+        '</tr>';
+        tfoot.innerHTML = footHtml;
+
+        tbody.querySelectorAll('.cell-input').forEach(function (input) {
+          input.addEventListener('input', function (e) {
+            var dayKey = e.target.dataset.day;
+            var boxId = e.target.dataset.box;
+            var num = parseFloat(e.target.value);
+            var clean = Number.isFinite(num) && num >= 0 ? num : 0;
+            state.matrix[dayKey][boxId] = clean;
+            saveState();
+            updateTotalsOnly();
+          });
+        });
+      }
+
+      function updateTotalsOnly() {
+        var totals = computeTotals();
+        var tbody = document.querySelector('#gridTable tbody');
+        var tfoot = document.querySelector('#gridTable tfoot');
+
+        var rows = tbody.querySelectorAll('tr');
+        DAYS.forEach(function (d, idx) {
+          var cells = rows[idx].querySelectorAll('td');
+          cells[cells.length - 2].textContent = totals.dayTotals[d.key].boxes;
+          cells[cells.length - 1].textContent = formatMoney(totals.dayTotals[d.key].money);
+        });
+
+        var footCells = tfoot.querySelectorAll('td');
+        state.boxes.forEach(function (b, idx) {
+          footCells[idx + 1].textContent = totals.boxTotals[b.id].boxes;
+        });
+        footCells[footCells.length - 2].textContent = totals.grandBoxes;
+        footCells[footCells.length - 1].textContent = formatMoney(totals.grandMoney);
+
+        document.getElementById('grandTotalHeader').textContent = 'Total Semanal: ' + formatMoney(totals.grandMoney);
+        renderBoxSummary();
+      }
+
+      function renderBoxSummary() {
+        var grid = document.getElementById('boxSummaryGrid');
+        var totals = computeTotals();
+        grid.innerHTML = '';
+
+        state.boxes.forEach(function (b) {
+          var info = totals.boxTotals[b.id];
+          var card = document.createElement('div');
+          card.className = 'box-card';
+          card.innerHTML =
+            '<h4>' + b.name + '</h4>' +
+            '<div class="metric">Costo unitario: <strong>' + formatMoney(b.cost) + '</strong></div>' +
+            '<div class="metric">Cajas en semana: <strong>' + info.boxes + '</strong></div>' +
+            '<div class="metric">Ganancia en caja: <strong>' + formatMoney(info.money) + '</strong></div>';
+          grid.appendChild(card);
+        });
+      }
+
+      function buildReportString() {
+        var totals = computeTotals();
+        var name = state.workerName.trim() || 'Sin nombre';
+        var statusTxt = state.weekCompleted ? 'SEMANA ALIMENTADA (VERIFICADA)' : 'EN CAPTURA';
+        var todayStr = formatRealTodayDate(new Date());
+
+        var lines = [];
+        lines.push('RECIBO SEMANAL DE EMPAQUE — BELL PEPPER');
+        lines.push('Empacador(a): ' + name);
+        lines.push('Fecha de hoy: ' + todayStr);
+        lines.push('Semana (Miércoles): ' + formatWeekRangeText(state.weekStart));
+        lines.push('Estado: ' + statusTxt);
+        lines.push('----------------------------------------');
+        lines.push('RESUMEN POR DÍA:');
+        DAYS.forEach(function (d) {
+          lines.push('• ' + d.label + ': ' + totals.dayTotals[d.key].boxes + ' cajas -> ' + formatMoney(totals.dayTotals[d.key].money));
+        });
+        lines.push('----------------------------------------');
+        lines.push('RESUMEN SEPARADO POR CAJA:');
+        state.boxes.forEach(function (b) {
+          var bt = totals.boxTotals[b.id];
+          lines.push('• ' + b.name + ' (' + formatMoney(b.cost) + '): ' + bt.boxes + ' cajas -> ' + formatMoney(bt.money));
+        });
+        lines.push('----------------------------------------');
+        lines.push('TOTAL CAJAS SEMANA: ' + totals.grandBoxes);
+        lines.push('IMPORTE TOTAL SEMANA: ' + formatMoney(totals.grandMoney));
+        return lines.join('\n');
+      }
+
+      function generateReport() {
+        var text = buildReportString();
+        var box = document.getElementById('receiptBox');
+        document.getElementById('receiptText').textContent = text;
+        document.getElementById('receiptStatusBadge').textContent = state.weekCompleted
+          ? 'Semana alimentada'
+          : 'Borrador semanal';
+        box.classList.add('active');
+        notify('Reporte generado con la fecha real de hoy.');
+      }
+
+      function drawReceiptCanvas() {
+        var canvas = document.getElementById('receiptCanvas');
+        var ctx = canvas.getContext('2d');
+        var lines = buildReportString().split('\n');
+
+        canvas.width = 900;
+        canvas.height = Math.max(960, 120 + lines.length * 30);
+
+        ctx.fillStyle = '#090d14';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#141c29';
+        ctx.fillRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+        ctx.strokeStyle = '#a3e635';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+        ctx.font = 'bold 20px monospace';
+        var y = 82;
+        lines.forEach(function (line, i) {
+          if (i === 0) ctx.fillStyle = '#4ea8ff';
+          else if (line.indexOf('IMPORTE TOTAL') === 0) ctx.fillStyle = '#a3e635';
+          else ctx.fillStyle = '#f3f6fb';
+          ctx.fillText(line.slice(0, 68), 62, y);
+          y += 29;
+        });
+
+        return canvas.toDataURL('image/png');
+      }
+
+      function bindEvents() {
+        var workerInput = document.getElementById('workerName');
+        var weekInput = document.getElementById('weekDate');
+        var rateBoxSelect = document.getElementById('rateBoxSelect');
+        var rateCostInput = document.getElementById('rateCostInput');
+        var saveRateBtn = document.getElementById('saveRateBtn');
+        var toggleLockBtn = document.getElementById('toggleLockBtn');
+        var addBoxBtn = document.getElementById('addBoxBtn');
+        var quickAddBtn = document.getElementById('quickAddBtn');
+        var quickQtyInput = document.getElementById('quickQtyInput');
+        var weekCompletedCheck = document.getElementById('weekCompletedCheck');
+
+        workerInput.value = state.workerName;
+        weekInput.value = state.weekStart;
+        weekCompletedCheck.checked = state.weekCompleted;
+        document.getElementById('weekRangeLabel').textContent = 'Semana: ' + formatWeekRangeText(state.weekStart);
+
+        workerInput.addEventListener('input', function (e) {
+          state.workerName = e.target.value;
+          saveState();
+        });
+
+        weekInput.addEventListener('change', function (e) {
+          var wed = getWednesdayDateStr(e.target.value);
+          state.weekStart = wed;
+          weekInput.value = wed;
+          document.getElementById('weekRangeLabel').textContent = 'Semana: ' + formatWeekRangeText(wed);
+          saveState();
+          notify('Semana ajustada al miércoles ' + wed + '.');
+        });
+
+        rateBoxSelect.addEventListener('change', syncRateInputFromSelect);
+
+        saveRateBtn.addEventListener('click', function () {
+          if (state.ratesLocked) {
+            notify('Desbloquea las tarifas primero para modificar el costo.', true);
+            return;
+          }
+          var id = rateBoxSelect.value;
+          var val = parseFloat(rateCostInput.value);
+          if (!Number.isFinite(val) || val < 0) {
+            notify('Ingresa un costo válido mayor o igual a 0.', true);
+            return;
+          }
+          var box = state.boxes.find(function (b) { return b.id === id; });
+          if (box) {
+            box.cost = val;
+            saveState();
+            renderSelects();
+            renderRatesStrip();
+            renderTable();
+            renderBoxSummary();
+            notify('Costo de ' + box.name + ' actualizado a ' + formatMoney(val) + '.');
+          }
+        });
+
+        toggleLockBtn.addEventListener('click', function () {
+          state.ratesLocked = !state.ratesLocked;
+          saveState();
+          applyLockUI();
+          notify(state.ratesLocked ? 'Tarifas protegidas.' : 'Tarifas listas para editar.');
+        });
+
+        addBoxBtn.addEventListener('click', function () {
+          if (state.ratesLocked) {
+            notify('Desbloquea las tarifas primero para agregar una caja.', true);
+            return;
+          }
+          var nameEl = document.getElementById('newBoxName');
+          var costEl = document.getElementById('newBoxCost');
+          var name = nameEl.value.trim().toUpperCase();
+          var cost = parseFloat(costEl.value);
+          if (!name) {
+            notify('Escribe el nombre del nuevo tipo de caja.', true);
+            return;
+          }
+          var cleanCost = Number.isFinite(cost) && cost >= 0 ? cost : 0;
+          var id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-4);
+          state.boxes.push({ id: id, name: name, cost: cleanCost });
+          DAYS.forEach(function (d) {
+            state.matrix[d.key][id] = 0;
+          });
+          nameEl.value = '';
+          costEl.value = '';
           saveState();
           renderSelects();
           renderRatesStrip();
           renderTable();
           renderBoxSummary();
-          notify(`Costo de ${box.name} actualizado a ${formatMoney(val)}.`);
-        }
-      });
-
-      toggleLockBtn.addEventListener("click", () => {
-        state.ratesLocked = !state.ratesLocked;
-        saveState();
-        applyLockUI();
-        notify(state.ratesLocked ? "Tarifas protegidas." : "Tarifas listas para editar.");
-      });
-
-      addBoxBtn.addEventListener("click", () => {
-        if (state.ratesLocked) {
-          notify("Desbloquea las tarifas primero para agregar una caja.", true);
-          return;
-        }
-        const nameEl = document.getElementById("newBoxName");
-        const costEl = document.getElementById("newBoxCost");
-        const name = nameEl.value.trim().toUpperCase();
-        const cost = parseFloat(costEl.value);
-        if (!name) {
-          notify("Escribe el nombre del nuevo tipo de caja.", true);
-          return;
-        }
-        const cleanCost = Number.isFinite(cost) && cost >= 0 ? cost : 0;
-        const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now().toString().slice(-4);
-        state.boxes.push({ id, name, cost: cleanCost });
-        DAYS.forEach(d => {
-          state.matrix[d.key][id] = 0;
+          notify('Tipo de caja "' + name + '" agregado con costo ' + formatMoney(cleanCost) + '.');
         });
-        nameEl.value = "";
-        costEl.value = "";
-        saveState();
+
+        quickAddBtn.addEventListener('click', function () {
+          var dayKey = document.getElementById('quickDaySelect').value;
+          var boxId = document.getElementById('quickBoxSelect').value;
+          var qty = parseFloat(quickQtyInput.value);
+
+          if (!Number.isFinite(qty) || qty <= 0) {
+            notify('Escribe una cantidad de cajas mayor a 0 para sumar.', true);
+            quickQtyInput.value = '0';
+            return;
+          }
+
+          state.matrix[dayKey][boxId] = (Number(state.matrix[dayKey][boxId]) || 0) + qty;
+          quickQtyInput.value = '0';
+          saveState();
+          renderTable();
+          renderBoxSummary();
+
+          var dayObj = DAYS.find(function (d) { return d.key === dayKey; });
+          var boxObj = state.boxes.find(function (b) { return b.id === boxId; });
+          notify('+' + qty + ' ' + (boxObj ? boxObj.name : '') + ' sumadas en ' + (dayObj ? dayObj.label : dayKey) + '. Campo reiniciado a 0.');
+        });
+
+        weekCompletedCheck.addEventListener('change', function (e) {
+          state.weekCompleted = e.target.checked;
+          saveState();
+          notify(state.weekCompleted ? 'Semana marcada como alimentada.' : 'Marca de semana alimentada quitada.');
+        });
+
+        document.getElementById('generateReportBtn').addEventListener('click', generateReport);
+
+        document.getElementById('copyWhatsappBtn').addEventListener('click', function () {
+          var text = buildReportString();
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(text).then(function () {
+              notify('Resumen copiado al portapapeles para WhatsApp.');
+            }).catch(function () {
+              document.getElementById('receiptBox').classList.add('active');
+              document.getElementById('receiptText').textContent = text;
+              notify('No se pudo copiar automático; el texto quedó listo en el recibo para copiar.');
+            });
+          } else {
+            document.getElementById('receiptBox').classList.add('active');
+            document.getElementById('receiptText').textContent = text;
+            notify('Texto listo en el recibo para copiar.');
+          }
+        });
+
+        document.getElementById('downloadPngBtn').addEventListener('click', function () {
+          var dataUrl = drawReceiptCanvas();
+          var link = document.createElement('a');
+          link.download = 'recibo-empaque-' + state.weekStart + '-' + toLocalISO(new Date()) + '.png';
+          link.href = dataUrl;
+          link.click();
+          notify('Imagen PNG del recibo descargada para enviar por WhatsApp.');
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', function () {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'empaque-' + state.weekStart + '.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          notify('Respaldo JSON descargado.');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var data = JSON.parse(String(reader.result));
+              if (!Array.isArray(data.boxes) || !data.matrix) {
+                notify('Archivo JSON sin estructura válida.', true);
+                return;
+              }
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+              loadState();
+              workerInput.value = state.workerName;
+              weekInput.value = state.weekStart;
+              weekCompletedCheck.checked = state.weekCompleted;
+              document.getElementById('weekRangeLabel').textContent = 'Semana: ' + formatWeekRangeText(state.weekStart);
+              renderAll();
+              notify('Respaldo JSON restaurado correctamente.');
+            } catch (err) {
+              notify('Error al leer el archivo JSON.', true);
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('askResetBtn').addEventListener('click', function () {
+          document.getElementById('confirmResetBar').classList.add('active');
+        });
+
+        document.getElementById('cancelResetBtn').addEventListener('click', function () {
+          document.getElementById('confirmResetBar').classList.remove('active');
+        });
+
+        document.getElementById('confirmResetBtn').addEventListener('click', function () {
+          state.matrix = createEmptyMatrix(state.boxes);
+          state.weekCompleted = false;
+          weekCompletedCheck.checked = false;
+          saveState();
+          renderTable();
+          renderBoxSummary();
+          document.getElementById('confirmResetBar').classList.remove('active');
+          document.getElementById('receiptBox').classList.remove('active');
+          notify('Semana reiniciada a cero.');
+        });
+      }
+
+      function renderAll() {
+        updateRealClockBadge();
         renderSelects();
         renderRatesStrip();
+        applyLockUI();
         renderTable();
         renderBoxSummary();
-        notify(`Tipo de caja "${name}" agregado con costo ${formatMoney(cleanCost)}.`);
-      });
+        var totals = computeTotals();
+        document.getElementById('grandTotalHeader').textContent = 'Total Semanal: ' + formatMoney(totals.grandMoney);
+      }
 
-      quickAddBtn.addEventListener("click", () => {
-        const dayKey = document.getElementById("quickDaySelect").value;
-        const boxId = document.getElementById("quickBoxSelect").value;
-        const qty = parseFloat(quickQtyInput.value);
-
-        if (!Number.isFinite(qty) || qty <= 0) {
-          notify("Escribe una cantidad de cajas mayor a 0 para sumar.", true);
-          quickQtyInput.value = "0";
-          return;
-        }
-
-        state.matrix[dayKey][boxId] = (Number(state.matrix[dayKey][boxId]) || 0) + qty;
-        quickQtyInput.value = "0";
-        saveState();
-        renderTable();
-        renderBoxSummary();
-
-        const dayObj = DAYS.find(d => d.key === dayKey);
-        const boxObj = state.boxes.find(b => b.id === boxId);
-        notify(`+${qty} ${boxObj ? boxObj.name : ""} sumadas en ${dayObj ? dayObj.label : dayKey}. Campo reiniciado a 0.`);
-      });
-
-      weekCompletedCheck.addEventListener("change", e => {
-        state.weekCompleted = e.target.checked;
-        saveState();
-        notify(state.weekCompleted ? "Semana marcada como alimentada." : "Marca de semana alimentada quitada.");
-      });
-
-      document.getElementById("generateReportBtn").addEventListener("click", generateReport);
-
-      document.getElementById("copyWhatsappBtn").addEventListener("click", async () => {
-        const text = buildReportString();
-        try {
-          await navigator.clipboard.writeText(text);
-          notify("Resumen copiado al portapapeles para WhatsApp.");
-        } catch (err) {
-          document.getElementById("receiptBox").classList.add("active");
-          document.getElementById("receiptText").textContent = text;
-          notify("No se pudo copiar automático; el texto quedó listo en el recibo para copiar.");
-        }
-      });
-
-      document.getElementById("downloadPngBtn").addEventListener("click", () => {
-        const dataUrl = drawReceiptCanvas();
-        const link = document.createElement("a");
-        link.download = `recibo-empaque-${state.weekStart}.png`;
-        link.href = dataUrl;
-        link.click();
-        notify("Imagen PNG del recibo descargada para enviar por WhatsApp.");
-      });
-
-      document.getElementById("exportJsonBtn").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `empaque-${state.weekStart}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        notify("Respaldo JSON descargado.");
-      });
-
-      document.getElementById("importJsonInput").addEventListener("change", e => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const data = JSON.parse(String(reader.result));
-            if (!Array.isArray(data.boxes) || !data.matrix) {
-              notify("Archivo JSON sin estructura válida.", true);
-              return;
-            }
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-            loadState();
-            workerInput.value = state.workerName;
-            weekInput.value = state.weekStart;
-            weekCompletedCheck.checked = state.weekCompleted;
-            renderAll();
-            notify("Respaldo JSON restaurado correctamente.");
-          } catch (err) {
-            notify("Error al leer el archivo JSON.", true);
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = "";
-      });
-
-      document.getElementById("askResetBtn").addEventListener("click", () => {
-        document.getElementById("confirmResetBar").classList.add("active");
-      });
-
-      document.getElementById("cancelResetBtn").addEventListener("click", () => {
-        document.getElementById("confirmResetBar").classList.remove("active");
-      });
-
-      document.getElementById("confirmResetBtn").addEventListener("click", () => {
-        state.matrix = createEmptyMatrix(state.boxes);
-        state.weekCompleted = false;
-        weekCompletedCheck.checked = false;
-        saveState();
-        renderTable();
-        renderBoxSummary();
-        document.getElementById("confirmResetBar").classList.remove("active");
-        document.getElementById("receiptBox").classList.remove("active");
-        notify("Semana reiniciada a cero.");
-      });
-    }
-
-    function renderAll() {
-      renderSelects();
-      renderRatesStrip();
-      applyLockUI();
-      renderTable();
-      renderBoxSummary();
-      const { grandMoney } = computeTotals();
-      document.getElementById("grandTotalHeader").textContent = `Total Semanal: ${formatMoney(grandMoney)}`;
-    }
-
-    loadState();
-    bindEvents();
-    renderAll();
+      loadState();
+      bindEvents();
+      renderAll();
+      setInterval(updateRealClockBadge, 1000);
+    })();
   </script>
 </body>
 </html>
+```
