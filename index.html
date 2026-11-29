@@ -74,13 +74,8 @@
       flex-wrap: wrap;
     }
 
-    .lime-text {
-      color: var(--lime);
-    }
-
-    .blue-text {
-      color: var(--blue-metal);
-    }
+    .lime-text { color: var(--lime); }
+    .blue-text { color: var(--blue-metal); }
 
     .time-badge {
       background: rgba(163, 230, 53, 0.12);
@@ -154,37 +149,13 @@
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    button:active {
-      transform: scale(0.98);
-    }
+    button:active { transform: scale(0.98); }
 
-    .btn-blue {
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      color: #fff;
-    }
-
-    .btn-lime {
-      background: linear-gradient(135deg, #a3e635, #65a30d);
-      color: #091106;
-    }
-
-    .btn-excel {
-      background: linear-gradient(135deg, #10b981, #047857);
-      color: #ffffff;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-    }
-
-    .btn-muted {
-      background: var(--bg-muted-2);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: rgba(248, 113, 113, 0.16);
-      color: var(--danger);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-    }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
+    .btn-lime { background: linear-gradient(135deg, #a3e635, #65a30d); color: #091106; }
+    .btn-excel { background: linear-gradient(135deg, #10b981, #047857); color: #ffffff; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .btn-muted { background: var(--bg-muted-2); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(248, 113, 113, 0.16); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.35); }
 
     .rates-strip {
       display: flex;
@@ -201,15 +172,8 @@
       font-size: 0.8rem;
     }
 
-    .rate-chip strong {
-      color: var(--blue-metal);
-    }
-
-    .rate-chip span {
-      color: var(--lime);
-      font-weight: 700;
-      margin-left: 4px;
-    }
+    .rate-chip strong { color: var(--blue-metal); }
+    .rate-chip span { color: var(--lime); font-weight: 700; margin-left: 4px; }
 
     .status-toast {
       margin-top: 10px;
@@ -291,21 +255,9 @@
       padding: 12px;
     }
 
-    .box-card h4 {
-      color: var(--blue-metal);
-      font-size: 0.92rem;
-      margin-bottom: 6px;
-    }
-
-    .box-card .metric {
-      font-size: 0.85rem;
-      color: var(--text-dim);
-      margin-top: 3px;
-    }
-
-    .box-card .metric strong {
-      color: var(--lime);
-    }
+    .box-card h4 { color: var(--blue-metal); font-size: 0.92rem; margin-bottom: 6px; }
+    .box-card .metric { font-size: 0.85rem; color: var(--text-dim); margin-top: 3px; }
+    .box-card .metric strong { color: var(--lime); }
 
     .receipt-box {
       margin-top: 14px;
@@ -316,9 +268,7 @@
       display: none;
     }
 
-    .receipt-box.active {
-      display: block;
-    }
+    .receipt-box.active { display: block; }
 
     .ticket-company {
       text-align: center;
@@ -373,21 +323,9 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
 
-    .ticket-row:last-child {
-      border-bottom: none;
-    }
-
-    .ticket-row .val {
-      font-weight: 700;
-      color: var(--text-main);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ticket-row.net-row .val {
-      color: var(--lime);
-      font-size: 1rem;
-      font-weight: 800;
-    }
+    .ticket-row:last-child { border-bottom: none; }
+    .ticket-row .val { font-weight: 700; color: var(--text-main); font-variant-numeric: tabular-nums; }
+    .ticket-row.net-row .val { color: var(--lime); font-size: 1rem; font-weight: 800; }
 
     .ticket-sign {
       margin-top: 22px;
@@ -405,19 +343,6 @@
       color: var(--text-dim);
     }
 
-    .receipt-pre {
-      white-space: pre-wrap;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.8rem;
-      line-height: 1.45;
-      color: var(--text-dim);
-      background: #0b1018;
-      padding: 12px;
-      border-radius: 12px;
-      margin-top: 14px;
-      border: 1px solid var(--border);
-    }
-
     .confirm-bar {
       display: none;
       margin-top: 10px;
@@ -432,9 +357,7 @@
       font-size: 0.85rem;
     }
 
-    .confirm-bar.active {
-      display: flex;
-    }
+    .confirm-bar.active { display: flex; }
 
     .check-row {
       display: flex;
@@ -451,9 +374,7 @@
       accent-color: var(--lime);
     }
 
-    canvas {
-      display: none;
-    }
+    canvas { display: none; }
   </style>
 </head>
 <body>
@@ -510,7 +431,6 @@
         <button type="button" class="btn-muted" id="toggleLockBtn">🔓 Tarifas desbloqueadas</button>
       </div>
 
-      <!-- Ajuste individual de costo -->
       <div class="grid-controls">
         <div>
           <label for="rateBoxSelect">Tipo de caja (costo)</label>
@@ -525,7 +445,6 @@
         </div>
       </div>
 
-      <!-- Alta de nueva caja -->
       <div class="grid-controls" style="margin-top:12px;">
         <div>
           <label for="newBoxName">Nuevo tipo de caja</label>
@@ -540,7 +459,6 @@
         </div>
       </div>
 
-      <!-- Captura rápida desplegable: suma abajo y vuelve a 0 -->
       <div class="grid-controls" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
         <div>
           <label for="quickDaySelect">Día</label>
@@ -559,7 +477,6 @@
         </div>
       </div>
 
-      <!-- Tarifas activas -->
       <div class="rates-strip" id="ratesStrip"></div>
     </section>
 
@@ -633,13 +550,11 @@
         <div class="ticket-sign">
           <div class="ticket-sign-line">Firma del Trabajador</div>
         </div>
-
-        <pre class="receipt-pre" id="receiptText"></pre>
       </div>
     </section>
   </div>
 
-  <canvas id="receiptCanvas" width="900" height="1180"></canvas>
+  <canvas id="receiptCanvas" width="900" height="820"></canvas>
 
   <script>
     const UNION_DEDUCTION = 2.00;
@@ -655,7 +570,6 @@
     ];
 
     const TICKET_DAY_ORDER = ["martes", "miercoles", "jueves", "viernes", "sabado", "domingo", "lunes"];
-
     const MONTHS_ES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
     function formatDdMonYyyy(dateObj) {
@@ -675,7 +589,7 @@
       { id: "bolsa10_4", name: "BOLSA 10/4", cost: 1.50 }
     ];
 
-    const STORAGE_KEY = "empaque_bell_pepper_agrh_v6";
+    const STORAGE_KEY = "empaque_bell_pepper_agrh_v7";
 
     const ANCHOR_DATE = new Date(2026, 10, 24, 12, 0, 0);
     const ANCHOR_WEEK = 27;
@@ -741,20 +655,14 @@
     }
 
     function formatShortEsDate(d) {
-      return d.toLocaleDateString("es-MX", {
-        weekday: "short",
-        day: "numeric",
-        month: "short"
-      });
+      return d.toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" });
     }
 
     function createEmptyMatrix(boxes) {
       const matrix = {};
       DAYS.forEach(d => {
         matrix[d.key] = {};
-        boxes.forEach(b => {
-          matrix[d.key][b.id] = 0;
-        });
+        boxes.forEach(b => { matrix[d.key][b.id] = 0; });
       });
       return matrix;
     }
@@ -776,16 +684,10 @@
       const clockEl = document.getElementById("liveClock");
       function update() {
         const now = new Date();
-        const options = {
-          weekday: "short",
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit"
-        };
-        clockEl.textContent = now.toLocaleDateString("es-MX", options);
+        clockEl.textContent = now.toLocaleDateString("es-MX", {
+          weekday: "short", day: "2-digit", month: "short", year: "numeric",
+          hour: "2-digit", minute: "2-digit", second: "2-digit"
+        });
       }
       update();
       setInterval(update, 1000);
@@ -850,9 +752,7 @@
       let grandBoxes = 0;
       let grandMoney = 0;
 
-      state.boxes.forEach(b => {
-        boxTotals[b.id] = { boxes: 0, money: 0 };
-      });
+      state.boxes.forEach(b => { boxTotals[b.id] = { boxes: 0, money: 0 }; });
 
       DAYS.forEach(d => {
         let boxes = 0;
@@ -870,7 +770,6 @@
         grandMoney += money;
       });
 
-      // Descuento fijo semanal de $2.00 por sindicato
       const deductions = UNION_DEDUCTION;
       const netPay = Math.max(0, grandMoney - deductions);
 
@@ -938,9 +837,8 @@
     function syncRateInputFromSelect() {
       const selectedId = document.getElementById("rateBoxSelect").value;
       const box = state.boxes.find(b => b.id === selectedId);
-      const costInput = document.getElementById("rateCostInput");
       if (box) {
-        costInput.value = Number(box.cost).toFixed(2);
+        document.getElementById("rateCostInput").value = Number(box.cost).toFixed(2);
       }
     }
 
@@ -1015,9 +913,7 @@
       tbody.innerHTML = bodyHtml;
 
       let footHtml = `<tr><td class="grand-cell">TOTAL CAJAS</td>`;
-      state.boxes.forEach(b => {
-        footHtml += `<td class="grand-cell">${boxTotals[b.id].boxes}</td>`;
-      });
+      state.boxes.forEach(b => { footHtml += `<td class="grand-cell">${boxTotals[b.id].boxes}</td>`; });
       footHtml += `<td class="grand-cell">${grandBoxes}</td><td class="grand-cell">${formatMoney(grandMoney)}</td></tr>`;
       tfoot.innerHTML = footHtml;
 
@@ -1026,8 +922,7 @@
           const dayKey = e.target.dataset.day;
           const boxId = e.target.dataset.box;
           const num = parseFloat(e.target.value);
-          const clean = Number.isFinite(num) && num >= 0 ? num : 0;
-          state.matrix[dayKey][boxId] = clean;
+          state.matrix[dayKey][boxId] = Number.isFinite(num) && num >= 0 ? num : 0;
           saveState();
           updateTotalsOnly();
         });
@@ -1047,9 +942,7 @@
       });
 
       const footCells = tfoot.querySelectorAll("td");
-      state.boxes.forEach((b, idx) => {
-        footCells[idx + 1].textContent = boxTotals[b.id].boxes;
-      });
+      state.boxes.forEach((b, idx) => { footCells[idx + 1].textContent = boxTotals[b.id].boxes; });
       footCells[footCells.length - 2].textContent = grandBoxes;
       footCells[footCells.length - 1].textContent = formatMoney(grandMoney);
 
@@ -1087,56 +980,33 @@
       const name = state.workerName.trim().toUpperCase() || "EMPACADOR(A)";
       const statusTxt = state.weekCompleted ? "SEMANA ALIMENTADA" : "EN CAPTURA";
 
-      return {
-        code,
-        name,
-        weekInfo,
-        dayDates,
-        statusTxt,
-        dayTotals,
-        boxTotals,
-        grandBoxes,
-        grandMoney,
-        deductions,
-        netPay
-      };
+      return { code, name, weekInfo, dayDates, statusTxt, dayTotals, boxTotals, grandBoxes, grandMoney, deductions, netPay };
     }
 
-    function buildReportString() {
+    function buildWhatsappString() {
       const p = getPayrollData();
-      const lines = [];
-      lines.push("AGRH S.A de C.V.");
-      lines.push(`${p.code ? p.code + "  " : ""}${p.name}`);
-      lines.push(`Semana: ${p.weekInfo.week52}  (${p.weekInfo.rangeLabel})`);
-      lines.push("----------------------------------------");
-      lines.push("Percepciones:");
+      const lines = [
+        "AGRH S.A de C.V.",
+        `${p.code ? p.code + "  " : ""}${p.name}`,
+        `Semana: ${p.weekInfo.week52} (${p.weekInfo.rangeLabel})`,
+        "Percepciones:"
+      ];
       TICKET_DAY_ORDER.forEach(key => {
         const dObj = DAYS.find(item => item.key === key);
         lines.push(`${dObj.ticketLabel} (${p.dayDates[key]}) ${formatMoney(p.dayTotals[key].money)}`);
       });
-      lines.push("----------------------------------------");
       lines.push(`Total Percepciones: ${formatMoney(p.grandMoney)}`);
       lines.push(`Descuentos (Sindicato): ${formatMoney(p.deductions)}`);
-      lines.push(`Neto a Pagar:       ${formatMoney(p.netPay)}`);
-      lines.push(`Total cajas:        ${p.grandBoxes}`);
-      lines.push("----------------------------------------");
-      lines.push("DESGLOSE POR CAJA:");
-      state.boxes.forEach(b => {
-        const bt = p.boxTotals[b.id];
-        lines.push(`• ${b.name}: ${bt.boxes} cajas x ${formatMoney(b.cost)} = ${formatMoney(bt.money)}`);
-      });
-      lines.push("\nFirma del Trabajador");
+      lines.push(`Neto a Pagar: ${formatMoney(p.netPay)}`);
+      lines.push("Firma del Trabajador");
       return lines.join("\n");
     }
 
     function generateReport(showToast = true) {
       const p = getPayrollData();
-      const text = buildReportString();
 
-      document.getElementById("ticketWorkerInfo").textContent =
-        p.code ? `${p.code}   ${p.name}` : p.name;
-      document.getElementById("ticketWeekInfo").textContent =
-        `Semana: ${p.weekInfo.week52} (${p.weekInfo.rangeLabel})`;
+      document.getElementById("ticketWorkerInfo").textContent = p.code ? `${p.code}   ${p.name}` : p.name;
+      document.getElementById("ticketWeekInfo").textContent = `Semana: ${p.weekInfo.week52} (${p.weekInfo.rangeLabel})`;
 
       let dailyHtml = "";
       TICKET_DAY_ORDER.forEach(key => {
@@ -1155,7 +1025,6 @@
       document.getElementById("ticketDeductions").textContent = formatMoney(p.deductions);
       document.getElementById("ticketNetPay").textContent = formatMoney(p.netPay);
       document.getElementById("ticketTotalBoxes").textContent = `${p.grandBoxes} cajas`;
-      document.getElementById("receiptText").textContent = text;
       document.getElementById("receiptBox").classList.add("active");
 
       if (showToast) {
@@ -1193,8 +1062,7 @@
       ctx.textAlign = "left";
       ctx.fillStyle = "#f3f6fb";
       ctx.font = "bold 22px sans-serif";
-      const workerLine = p.code ? `${p.code}   ${p.name}` : p.name;
-      ctx.fillText(workerLine.slice(0, 42), 74, 158);
+      ctx.fillText((p.code ? `${p.code}   ${p.name}` : p.name).slice(0, 42), 74, 158);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#a3e635";
@@ -1209,8 +1077,6 @@
       let y = 262;
       TICKET_DAY_ORDER.forEach(key => {
         const dObj = DAYS.find(item => item.key === key);
-        const amt = p.dayTotals[key].money;
-
         ctx.textAlign = "left";
         ctx.fillStyle = "#cbd5e1";
         ctx.font = "19px sans-serif";
@@ -1219,8 +1085,7 @@
         ctx.textAlign = "right";
         ctx.fillStyle = "#f3f6fb";
         ctx.font = "bold 20px sans-serif";
-        ctx.fillText(formatMoney(amt), 430, y);
-
+        ctx.fillText(formatMoney(p.dayTotals[key].money), 430, y);
         y += 44;
       });
 
@@ -1254,27 +1119,6 @@
       ctx.font = "bold 26px sans-serif";
       ctx.fillText(formatMoney(p.netPay), canvas.width - 74, 370);
 
-      let boxY = 605;
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#4ea8ff";
-      ctx.font = "bold 19px sans-serif";
-      ctx.fillText(`Detalle de cajas empacadas (${p.grandBoxes} cajas totales):`, 74, boxY);
-      boxY += 34;
-
-      state.boxes.forEach(b => {
-        const bt = p.boxTotals[b.id];
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#9aa7bd";
-        ctx.font = "17px sans-serif";
-        ctx.fillText(`• ${b.name}: ${bt.boxes} cajas × ${formatMoney(b.cost)}`, 86, boxY);
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#f3f6fb";
-        ctx.font = "bold 17px sans-serif";
-        ctx.fillText(formatMoney(bt.money), canvas.width - 74, boxY);
-        boxY += 30;
-      });
-
       const signY = canvas.height - 130;
       ctx.strokeStyle = "#9aa7bd";
       ctx.lineWidth = 2;
@@ -1295,16 +1139,17 @@
       const p = getPayrollData();
       const wb = XLSX.utils.book_new();
 
-      const sheetData = [];
-      sheetData.push(["AGRH S.A de C.V. — EMPAQUE CONTROL BELL PEPPER"]);
-      sheetData.push([
-        `Ficha: ${p.code || "—"}`,
-        `Empacador(a): ${p.name}`,
-        `Semana: ${p.weekInfo.week52} / 52`,
-        `Periodo: ${p.weekInfo.rangeLabel}`,
-        `Estatus: ${p.statusTxt}`
-      ]);
-      sheetData.push([]);
+      const sheetData = [
+        ["AGRH S.A de C.V. — EMPAQUE CONTROL BELL PEPPER"],
+        [
+          `Ficha: ${p.code || "—"}`,
+          `Empacador(a): ${p.name}`,
+          `Semana: ${p.weekInfo.week52} / 52`,
+          `Periodo: ${p.weekInfo.rangeLabel}`,
+          `Estatus: ${p.statusTxt}`
+        ],
+        []
+      ];
 
       const rowHeaders = ["DÍA", "FECHA"];
       state.boxes.forEach(b => rowHeaders.push(`${b.name} (${formatMoney(b.cost)})`));
@@ -1313,9 +1158,7 @@
 
       DAYS.forEach(d => {
         const row = [d.label, p.dayDates[d.key]];
-        state.boxes.forEach(b => {
-          row.push(state.matrix[d.key][b.id] || 0);
-        });
+        state.boxes.forEach(b => row.push(state.matrix[d.key][b.id] || 0));
         row.push(p.dayTotals[d.key].boxes, p.dayTotals[d.key].money);
         sheetData.push(row);
       });
@@ -1335,8 +1178,7 @@
       XLSX.utils.book_append_sheet(wb, ws, `Semana_${p.weekInfo.week52}`);
 
       const cleanWorker = p.name ? p.name.replace(/\s+/g, "_") : "Nomina";
-      const filename = `Recibo_AGRH_Sem${p.weekInfo.week52}_${cleanWorker}.xlsx`;
-      XLSX.writeFile(wb, filename);
+      XLSX.writeFile(wb, `Recibo_AGRH_Sem${p.weekInfo.week52}_${cleanWorker}.xlsx`);
       notify(`Excel de Semana ${p.weekInfo.week52} / 52 descargado.`);
     }
 
@@ -1440,9 +1282,7 @@
         const cleanCost = Number.isFinite(cost) && cost >= 0 ? cost : 0;
         const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now().toString().slice(-4);
         state.boxes.push({ id, name, cost: cleanCost });
-        DAYS.forEach(d => {
-          state.matrix[d.key][id] = 0;
-        });
+        DAYS.forEach(d => { state.matrix[d.key][id] = 0; });
         nameEl.value = "";
         costEl.value = "";
         saveState();
@@ -1485,22 +1325,21 @@
 
       document.getElementById("downloadPayrollPngBtn").addEventListener("click", () => {
         const p = getPayrollData();
-        const dataUrl = drawPayrollCanvas();
         const link = document.createElement("a");
         link.download = `recibo-agrh-sem-${p.weekInfo.week52}.png`;
-        link.href = dataUrl;
+        link.href = drawPayrollCanvas();
         link.click();
         notify(`Recibo PNG de Semana ${p.weekInfo.week52} descargado.`);
       });
 
       document.getElementById("copyWhatsappBtn").addEventListener("click", async () => {
-        const text = buildReportString();
+        const text = buildWhatsappString();
         try {
           await navigator.clipboard.writeText(text);
           notify("Resumen del recibo copiado al portapapeles para WhatsApp.");
         } catch (err) {
           generateReport(false);
-          notify("Texto listo en el recibo para copiar manualmente.");
+          notify("Recibo visible listo para revisar.");
         }
       });
 
